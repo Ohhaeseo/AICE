@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03. 탐색·통계·시각화 · 개념</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="concept.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>03. 탐색·통계·시각화 · 개념</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../02-query-aggregate-join/concept.html">이전 챕터</a> · <a href="../04-preprocessing/concept.html">다음 챕터</a></nav>
+<h2>질문에 맞는 통계와 그래프</h2>
+<p>수치형 열은 크기와 분포를, 범주형 열은 빈도를 먼저 확인합니다. 같은 평균을 가진 두 집단도 분포와 결측치 수는 다를 수 있습니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>도구</th>
+<th>해석</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>사용량은 어느 구간에 많은가?</td>
+<td><code>histplot</code></td>
+<td>구간별 빈도</td>
+</tr>
+<tr>
+<td>어느 요금제가 많은가?</td>
+<td><code>countplot</code></td>
+<td>범주별 행 수</td>
+</tr>
+<tr>
+<td>지역에 따라 사용량 분포가 다른가?</td>
+<td><code>boxplot</code></td>
+<td>중앙값, 사분위 범위, 극단값</td>
+</tr>
+<tr>
+<td>두 수치가 함께 움직이는가?</td>
+<td><code>scatterplot</code>, <code>corr</code></td>
+<td>선형 관계 정도와 점의 분포</td>
+</tr>
+</tbody>
+</table></div>
+<h2>실행 예제</h2>
+<pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv(&quot;study/data/customers.csv&quot;)
+values = df[[&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;]]
+print(values.describe().round(2))
+corr = values.corr()
+sns.heatmap(corr, annot=True, vmin=-1, vmax=1, cmap=&quot;vlag&quot;)
+plt.title(&quot;Pearson correlation&quot;)
+plt.show()
+</code></pre>
+<p>상관계수가 높아도 한 변수가 다른 변수를 일으킨다는 결론은 내릴 수 없습니다. 열을 골라 <code>corr()</code>를 계산하면 ID나 정답 열이 의도치 않게 들어가는 일을 줄일 수 있습니다.</p>
+  </main>
+</body>
+</html>

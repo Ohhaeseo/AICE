@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05. 머신러닝 분류·회귀 · 실습</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="practice.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>05. 머신러닝 분류·회귀 · 실습</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../04-preprocessing/practice.html">이전 챕터</a> · <a href="../06-keras/practice.html">다음 챕터</a></nav>
+<h2>시작 코드</h2>
+<pre><code class="language-python">import pandas as pd
+
+df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
+features = [&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;tickets&quot;, &quot;autopay&quot;]
+</code></pre>
+<h2>문제</h2>
+<ol>
+<li><code>features</code>로 <code>churn</code>을 예측하세요. 평가 비율 25%, <code>random_state=42</code>, 타깃 기준 계층 분할을 적용합니다.</li>
+<li>중앙값 대치 → 스케일링 → 로지스틱 회귀 파이프라인을 만든 후 <code>class_pred</code>와 2×2 혼동행렬 <code>class_confusion</code>을 저장하세요. 양성 라벨 1의 Precision, Recall, F1도 계산하세요.</li>
+<li>같은 입력으로 <code>next_bill</code>을 예측하세요. 평가 비율과 시드는 유지하고 선형회귀를 사용합니다. 예측을 <code>bill_pred</code>, MAE와 RMSE를 각각 <code>bill_mae</code>, <code>bill_rmse</code>에 저장하세요.</li>
+<li>가장 잦은 클래스를 예측하는 분류기와 평균을 예측하는 회귀기를 기준선으로 만들어 비교하세요. 분류에서는 정확도와 F1을 함께 기록하세요.</li>
+</ol>
+<h2>확인 기준</h2>
+<ul>
+<li>두 모델의 예측 개수는 각각 60개이며 혼동행렬의 합은 60입니다.</li>
+<li>MAE와 RMSE는 유한한 수이며 RMSE는 MAE 이상입니다.</li>
+<li><code>customer_id</code>, <code>churn</code>, <code>next_bill</code>이 입력 목록에 섞이지 않습니다.</li>
+</ul>
+  </main>
+</body>
+</html>

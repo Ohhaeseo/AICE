@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06. Keras 딥러닝 · 개념</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="concept.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>06. Keras 딥러닝 · 개념</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../05-machine-learning/concept.html">이전 챕터</a> · <a href="../07-mock-exam/concept.html">다음 챕터</a></nav>
+<h2>출력층과 손실 함수 짝 맞추기</h2>
+<p><code>compile</code>에서 최적화 방법과 손실 함수를 지정하고, <code>fit</code>으로 가중치를 학습합니다. <code>predict</code>는 예측을, <code>evaluate</code>는 정답과 비교한 지표를 반환합니다. 평가용 데이터를 학습에 쓰지 않습니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>문제</th>
+<th>마지막 층</th>
+<th>손실 함수</th>
+<th>예측값 처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>이진 분류</td>
+<td><code>Dense(1, activation=&quot;sigmoid&quot;)</code></td>
+<td><code>binary_crossentropy</code></td>
+<td>기준값 0.5로 범주 변환</td>
+</tr>
+<tr>
+<td>다중 분류, 정수 라벨</td>
+<td><code>Dense(k, activation=&quot;softmax&quot;)</code></td>
+<td><code>sparse_categorical_crossentropy</code></td>
+<td><code>argmax(axis=1)</code></td>
+</tr>
+<tr>
+<td>수치 회귀</td>
+<td><code>Dense(1)</code></td>
+<td><code>mse</code> 등</td>
+<td>연속값 그대로 사용</td>
+</tr>
+</tbody>
+</table></div>
+<h2>실행 예제</h2>
+<pre><code class="language-python">import pandas as pd
+import tensorflow as tf
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+tf.keras.utils.set_random_seed(42)
+df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
+X = df[[&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;tickets&quot;, &quot;autopay&quot;]]
+y = df[&quot;churn&quot;].to_numpy(dtype=&quot;float32&quot;)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+prep = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler())
+X_train = prep.fit_transform(X_train).astype(&quot;float32&quot;)
+X_test = prep.transform(X_test).astype(&quot;float32&quot;)
+
+model = tf.keras.Sequential([
+    tf.keras.Input(shape=(X_train.shape[1],)),
+    tf.keras.layers.Dense(16, activation=&quot;relu&quot;),
+    tf.keras.layers.Dense(1, activation=&quot;sigmoid&quot;),
+])
+model.compile(optimizer=&quot;adam&quot;, loss=&quot;binary_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
+model.fit(X_train, y_train, epochs=3, batch_size=32, verbose=0)
+print(model.evaluate(X_test, y_test, return_dict=True, verbose=0))
+prob = model.predict(X_test, verbose=0).ravel()
+pred = (prob &gt;= 0.5).astype(int)
+print(prob.shape, pred[:5])
+</code></pre>
+<p><code>Input(shape=(열 수,))</code>에는 전체 행 수를 넣지 않습니다. 회귀에서는 연속값을 출력하도록 마지막 층과 손실 함수를 바꾸고 MAE를 함께 출력합니다.</p>
+<p><a href="https://www.tensorflow.org/api_docs/python/tf/keras/Sequential">TensorFlow Keras Sequential 문서</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03. 탐색·통계·시각화 · 실습</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="practice.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>03. 탐색·통계·시각화 · 실습</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../02-query-aggregate-join/practice.html">이전 챕터</a> · <a href="../04-preprocessing/practice.html">다음 챕터</a></nav>
+<h2>시작 코드</h2>
+<pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv(&quot;study/data/customers.csv&quot;)
+</code></pre>
+<h2>문제</h2>
+<ol>
+<li>사용량 <code>usage_gb</code>의 평균, 중앙값, 결측 수를 각각 계산하세요.</li>
+<li>요금제별 고객 수를 그려 <code>ax_count</code>에 저장하세요.</li>
+<li>지역별 <code>usage_gb</code> 분포를 박스플롯으로 그려 <code>ax_box</code>에 저장하세요. 어떤 지역의 중앙값이 높아 보이는지 한 문장으로 적으세요.</li>
+<li><code>tenure</code>, <code>monthly_fee</code>, <code>usage_gb</code>, <code>tickets</code>의 상관행렬 <code>corr_table</code>을 구하고 히트맵을 그리세요.</li>
+</ol>
+<h2>확인 기준</h2>
+<ul>
+<li><code>ax_count</code>의 x축 범주는 3개입니다.</li>
+<li>상관행렬은 4×4이며 대각선은 모두 1입니다.</li>
+<li>해석할 때 중앙값 비교와 인과관계 주장을 구분합니다.</li>
+</ul>
+  </main>
+</body>
+</html>

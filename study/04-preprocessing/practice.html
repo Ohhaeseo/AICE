@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04. 전처리와 데이터 누수 · 실습</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="practice.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>04. 전처리와 데이터 누수 · 실습</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../03-eda-visualization/practice.html">이전 챕터</a> · <a href="../05-machine-learning/practice.html">다음 챕터</a></nav>
+<h2>시작 코드</h2>
+<pre><code class="language-python">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder
+
+df = pd.read_csv(&quot;study/data/customers.csv&quot;)
+</code></pre>
+<h2>문제</h2>
+<ol>
+<li><code>customer_id</code> 중복 행을 제거해 <code>clean</code>을 만들고 남은 결측치 수를 열별로 확인하세요.</li>
+<li><code>usage_gb</code>의 Q1, Q3와 두 IQR 경계를 계산하세요. 경계 바깥 행을 <code>outliers</code>에 저장하고 원본 표는 그대로 두세요.</li>
+<li>중복 제거 데이터에서 <code>monthly_fee</code>, <code>usage_gb</code>, <code>region</code>을 입력으로, <code>churn</code>을 타깃으로 선택하세요. <code>random_state=42</code>, 평가 비율 25%, 계층 표본추출로 분할하세요.</li>
+<li>수치형 입력은 중앙값으로, 지역은 원-핫 인코딩으로 변환하세요. 학습과 평가 결과를 각각 <code>train_ready</code>, <code>test_ready</code>에 저장하고 열 수를 비교하세요.</li>
+</ol>
+<h2>확인 기준</h2>
+<ul>
+<li>중복 제거 후 240행이며 고객 ID가 모두 고유합니다.</li>
+<li>학습 180행, 평가 60행입니다. 두 변환 결과는 열 수가 같습니다.</li>
+<li>수치형 두 열의 변환 결과에 결측치가 없습니다. 평가 세트에서 <code>fit</code>이나 <code>fit_transform</code>을 호출하지 않습니다.</li>
+</ul>
+  </main>
+</body>
+</html>

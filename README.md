@@ -10,6 +10,17 @@
 
 모의고사는 힌트 없이 풀고 점수, 미완료 문항, 오류 원인을 기록한다. 두 전 범위 모의고사를 같은 기준으로 비교하며 최종 목표는 90점이다.
 
+## 학습 자료
+
+- [챕터별 개념·실습 목차](study/README.md)
+- [HTML 목차](study/index.html)는 저장소를 내려받은 뒤 브라우저에서 엽니다.
+- Windows에서 처음 실습 환경을 만들 때는 저장소 폴더에서 아래를 실행한 뒤 [JupyterLab 실행 파일](Start-AICE-JupyterLab.cmd)을 엽니다.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install jupyterlab numpy pandas matplotlib seaborn scikit-learn tensorflow
+```
+
 ## 시작 전 준비
 
 - 12월 10일까지 [JupyterLab](https://jupyter.org/install)에서 `.ipynb`와 CSV를 열고, 셀 실행·변수 저장·커널 재시작 후 재실행을 연습한다.

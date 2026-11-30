@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05. 머신러닝 분류·회귀 · 개념</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="concept.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>05. 머신러닝 분류·회귀 · 개념</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../04-preprocessing/concept.html">이전 챕터</a> · <a href="../06-keras/concept.html">다음 챕터</a></nav>
+<h2>예측 대상이 모델과 지표를 정한다</h2>
+<p>분류는 범주를, 회귀는 수치를 예측합니다. <code>churn</code>은 이탈 여부, <code>next_bill</code>은 다음 달 청구액입니다. 예측 시점에 모르는 두 결과 열은 모두 입력에서 제외합니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>베이스라인</th>
+<th>학습 모델 예시</th>
+<th>지표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>이진 분류</td>
+<td>가장 잦은 클래스</td>
+<td>LogisticRegression, DecisionTree, RandomForest</td>
+<td>Accuracy, Precision, Recall, F1</td>
+</tr>
+<tr>
+<td>회귀</td>
+<td>학습 타깃 평균</td>
+<td>LinearRegression, RandomForestRegressor</td>
+<td>MAE, RMSE, R²</td>
+</tr>
+</tbody>
+</table></div>
+<p>Precision은 양성 예측 중 맞힌 비율이고 Recall은 실제 양성 중 찾아낸 비율입니다. MAE와 RMSE는 타깃과 단위가 같습니다. RMSE는 큰 오차에 더 민감합니다.</p>
+<h2>실행 예제</h2>
+<pre><code class="language-python">import pandas as pd
+from sklearn.dummy import DummyClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
+X = df[[&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;tickets&quot;, &quot;autopay&quot;]]
+y = df[&quot;churn&quot;]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+baseline = DummyClassifier(strategy=&quot;most_frequent&quot;).fit(X_train, y_train)
+model = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler(),
+                      LogisticRegression(max_iter=500))
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print(&quot;baseline&quot;, baseline.score(X_test, y_test))
+print(&quot;model&quot;, accuracy_score(y_test, pred), f1_score(y_test, pred, zero_division=0))
+</code></pre>
+<p>회귀로 바꿀 때는 <code>y = df[&quot;next_bill&quot;]</code>로 설정하고 연속 타깃에 <code>stratify=y</code>를 사용하지 않습니다. 모델은 <code>LinearRegression()</code>, 기준선은 <code>DummyRegressor(strategy=&quot;mean&quot;)</code>로 잡습니다.</p>
+<p><a href="https://scikit-learn.org/stable/getting_started.html">scikit-learn 시작 가이드</a></p>
+  </main>
+</body>
+</html>

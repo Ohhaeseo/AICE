@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06. Keras 딥러닝 · 실습</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="practice.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>06. Keras 딥러닝 · 실습</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../05-machine-learning/practice.html">이전 챕터</a> · <a href="../07-mock-exam/practice.html">다음 챕터</a></nav>
+<h2>시작 코드</h2>
+<pre><code class="language-python">import pandas as pd
+import tensorflow as tf
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+tf.keras.utils.set_random_seed(42)
+df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
+features = [&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;tickets&quot;, &quot;autopay&quot;]
+</code></pre>
+<h2>문제</h2>
+<ol>
+<li><code>next_bill</code>을 타깃으로 사용해 25% 평가 세트를 분리하세요. 시드는 42로 설정합니다. 입력에는 중앙값 대치와 스케일링을 하고 결과를 <code>float32</code>로 변환하세요.</li>
+<li>은닉층 16개 유닛과 ReLU를 사용한 회귀 모델 <code>reg_net</code>을 만드세요. 마지막 층은 유닛 하나, 손실은 MSE, 평가 지표는 MAE로 지정하세요.</li>
+<li>5 epoch 학습 후 <code>evaluate(return_dict=True)</code>로 계산한 지표를 <code>reg_metrics</code>에, 1차원 예측 배열을 <code>reg_pred</code>에 저장하세요.</li>
+<li>이진 분류에서 같은 구조를 쓴다면 바꿔야 할 출력층, 손실 함수, 예측 후처리를 설명하세요.</li>
+</ol>
+<h2>확인 기준</h2>
+<ul>
+<li>모델 입력은 5열, 예측 개수는 60개입니다.</li>
+<li><code>reg_metrics</code>에서 손실과 MAE를 확인할 수 있습니다.</li>
+<li>새 커널에서 처음부터 실행해도 학습과 평가가 끝납니다. 초기 5 epoch 수치는 환경에 따라 달라질 수 있습니다.</li>
+</ul>
+  </main>
+</body>
+</html>

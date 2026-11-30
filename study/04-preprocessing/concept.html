@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04. 전처리와 데이터 누수 · 개념</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
+      <a class="format-link" href="concept.md">Markdown 보기</a>
+    </div>
+  </header>
+  <main>
+<h1>04. 전처리와 데이터 누수 · 개념</h1>
+<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../03-eda-visualization/concept.html">이전 챕터</a> · <a href="../05-machine-learning/concept.html">다음 챕터</a></nav>
+<h2>데이터 정리와 학습되는 변환</h2>
+<p>ID 중복 제거처럼 규칙이 정해진 작업과, 중앙값·평균·범주를 데이터에서 배우는 작업을 구별합니다. 학습되는 변환은 데이터 분할 후 학습 세트에 <code>fit</code>하고, 평가 세트에는 그대로 <code>transform</code>합니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>선택지</th>
+<th>점검할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>비어 있는 수치</td>
+<td><code>SimpleImputer(strategy=&quot;median&quot;)</code></td>
+<td>학습 세트 중앙값 사용</td>
+</tr>
+<tr>
+<td>명목 범주</td>
+<td><code>OneHotEncoder(handle_unknown=&quot;ignore&quot;)</code></td>
+<td>평가 시 새 범주 처리</td>
+</tr>
+<tr>
+<td>크기가 다른 수치</td>
+<td><code>StandardScaler()</code></td>
+<td>분할 전에 전체 평균을 사용하지 않기</td>
+</tr>
+<tr>
+<td>이상치</td>
+<td>IQR, 도메인 기준</td>
+<td>컷오프를 계산한 데이터와 삭제 조건 확인</td>
+</tr>
+</tbody>
+</table></div>
+<p>IQR은 Q3 − Q1입니다. 일반적인 탐색 기준은 Q1 − 1.5×IQR과 Q3 + 1.5×IQR입니다. 삭제를 지시받았을 때는 경계 포함 여부를 읽으세요.</p>
+<h2>실행 예제</h2>
+<pre><code class="language-python">import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
+X = df[[&quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;plan&quot;]]
+y = df[&quot;churn&quot;]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+prep = ColumnTransformer([
+    (&quot;num&quot;, make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler()),
+     [&quot;monthly_fee&quot;, &quot;usage_gb&quot;]),
+    (&quot;cat&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;, sparse_output=False), [&quot;plan&quot;]),
+])
+train_ready = prep.fit_transform(X_train)
+test_ready = prep.transform(X_test)
+print(train_ready.shape, test_ready.shape)
+</code></pre>
+<p><a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn 데이터 누수 가이드</a></p>
+  </main>
+</body>
+</html>
