@@ -16,6 +16,8 @@ Python으로 CSV를 읽는 첫 실습부터 90분 종합 모의고사까지 이�
 
 권장 시간은 이 교재를 한 번 진행하는 기준입니다. 시험까지 남은 학습 시간은 반복 풀이와 오답 보완에 쓰세요.
 
+[1일차 실습 노트북](../AICE_DAY01.ipynb)
+
 ## JupyterLab에서 시작하기
 
 1. AICE 폴더의 `Start-AICE-JupyterLab.cmd`를 더블클릭합니다.

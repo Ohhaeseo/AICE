@@ -4,19 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>06. Keras 딥러닝 · 개념</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
-      <a class="format-link" href="concept.md">Markdown 보기</a>
+      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">A</span>AICE Associate</a>
+      <nav aria-label="교재">
+        <a href="../index.html">목차</a>
+        <a href="concept.md">Markdown</a>
+      </nav>
     </div>
   </header>
-  <main>
-<h1>06. Keras 딥러닝 · 개념</h1>
-<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../05-machine-learning/concept.html">이전 챕터</a> · <a href="../07-mock-exam/concept.html">다음 챕터</a></nav>
-<h2>출력층과 손실 함수 짝 맞추기</h2>
+  <div class="page-grid lesson">
+<aside class="sidebar"><nav aria-label="챕터"><p class="sidebar-label">챕터</p><ol><li><a href="../01-python-pandas/concept.html"><span>01</span>Python·NumPy와 CSV</a></li>
+<li><a href="../02-query-aggregate-join/concept.html"><span>02</span>조건 조회·집계·결합</a></li>
+<li><a href="../03-eda-visualization/concept.html"><span>03</span>탐색·통계·시각화</a></li>
+<li><a href="../04-preprocessing/concept.html"><span>04</span>전처리와 데이터 누수</a></li>
+<li><a href="../05-machine-learning/concept.html"><span>05</span>머신러닝 분류·회귀</a></li>
+<li><a href="../06-keras/concept.html" aria-current="page"><span>06</span>Keras 딥러닝</a></li>
+<li><a href="../07-mock-exam/concept.html"><span>07</span>90분 종합 모의고사</a></li></ol></nav></aside>
+    <main id="main" tabindex="-1">
+<header class="lesson-header">
+  <p class="lesson-section">챕터 06 <span>·</span> 개념</p>
+  <h1>Keras 딥러닝</h1>
+  <nav class="lesson-tabs" aria-label="학습 자료 유형">
+    <a aria-current="page" href="concept.html">개념</a>
+    <a href="practice.html">실습</a>
+  </nav>
+</header>
+<div class="lesson-content"><h2>출력층과 손실 함수 짝 맞추기</h2>
 <p><code>compile</code>에서 최적화 방법과 손실 함수를 지정하고, <code>fit</code>으로 가중치를 학습합니다. <code>predict</code>는 예측을, <code>evaluate</code>는 정답과 비교한 지표를 반환합니다. 평가용 데이터를 학습에 쓰지 않습니다.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -49,38 +68,41 @@
 </tbody>
 </table></div>
 <h2>실행 예제</h2>
-<pre><code class="language-python">import pandas as pd
-import tensorflow as tf
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+<pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
 
-tf.keras.utils.set_random_seed(42)
-df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
-X = df[[&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;tickets&quot;, &quot;autopay&quot;]]
-y = df[&quot;churn&quot;].to_numpy(dtype=&quot;float32&quot;)
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.25, random_state=42, stratify=y
-)
-prep = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler())
-X_train = prep.fit_transform(X_train).astype(&quot;float32&quot;)
-X_test = prep.transform(X_test).astype(&quot;float32&quot;)
+<span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"study/data/customers.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"tenure"</span><span class="p">,</span> <span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">,</span> <span class="s2">"tickets"</span><span class="p">,</span> <span class="s2">"autopay"</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"churn"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"float32"</span><span class="p">)</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+<span class="n">prep</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="n">StandardScaler</span><span class="p">())</span>
+<span class="n">X_train</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+<span class="n">X_test</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
 
-model = tf.keras.Sequential([
-    tf.keras.Input(shape=(X_train.shape[1],)),
-    tf.keras.layers.Dense(16, activation=&quot;relu&quot;),
-    tf.keras.layers.Dense(1, activation=&quot;sigmoid&quot;),
-])
-model.compile(optimizer=&quot;adam&quot;, loss=&quot;binary_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
-model.fit(X_train, y_train, epochs=3, batch_size=32, verbose=0)
-print(model.evaluate(X_test, y_test, return_dict=True, verbose=0))
-prob = model.predict(X_test, verbose=0).ravel()
-pred = (prob &gt;= 0.5).astype(int)
-print(prob.shape, pred[:5])
+<span class="n">model</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">X_train</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],)),</span>
+    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"sigmoid"</span><span class="p">),</span>
+<span class="p">])</span>
+<span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="s2">"adam"</span><span class="p">,</span> <span class="n">loss</span><span class="o">=</span><span class="s2">"binary_crossentropy"</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">])</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">return_dict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="n">prob</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="p">(</span><span class="n">prob</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prob</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">pred</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
 </code></pre>
 <p><code>Input(shape=(열 수,))</code>에는 전체 행 수를 넣지 않습니다. 회귀에서는 연속값을 출력하도록 마지막 층과 손실 함수를 바꾸고 MAE를 함께 출력합니다.</p>
 <p><a href="https://www.tensorflow.org/api_docs/python/tf/keras/Sequential">TensorFlow Keras Sequential 문서</a></p>
-  </main>
+</div>
+<nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../05-machine-learning/concept.html">이전 챕터</a> · <a href="../07-mock-exam/concept.html">다음 챕터</a></nav>
+    </main>
+  </div>
 </body>
 </html>

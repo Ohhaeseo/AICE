@@ -4,29 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>06. Keras 딥러닝 · 실습</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
-      <a class="format-link" href="practice.md">Markdown 보기</a>
+      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">A</span>AICE Associate</a>
+      <nav aria-label="교재">
+        <a href="../index.html">목차</a>
+        <a href="practice.md">Markdown</a>
+      </nav>
     </div>
   </header>
-  <main>
-<h1>06. Keras 딥러닝 · 실습</h1>
-<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../05-machine-learning/practice.html">이전 챕터</a> · <a href="../07-mock-exam/practice.html">다음 챕터</a></nav>
-<h2>시작 코드</h2>
-<pre><code class="language-python">import pandas as pd
-import tensorflow as tf
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+  <div class="page-grid lesson">
+<aside class="sidebar"><nav aria-label="챕터"><p class="sidebar-label">챕터</p><ol><li><a href="../01-python-pandas/practice.html"><span>01</span>Python·NumPy와 CSV</a></li>
+<li><a href="../02-query-aggregate-join/practice.html"><span>02</span>조건 조회·집계·결합</a></li>
+<li><a href="../03-eda-visualization/practice.html"><span>03</span>탐색·통계·시각화</a></li>
+<li><a href="../04-preprocessing/practice.html"><span>04</span>전처리와 데이터 누수</a></li>
+<li><a href="../05-machine-learning/practice.html"><span>05</span>머신러닝 분류·회귀</a></li>
+<li><a href="../06-keras/practice.html" aria-current="page"><span>06</span>Keras 딥러닝</a></li>
+<li><a href="../07-mock-exam/practice.html"><span>07</span>90분 종합 모의고사</a></li></ol></nav></aside>
+    <main id="main" tabindex="-1">
+<header class="lesson-header">
+  <p class="lesson-section">챕터 06 <span>·</span> 실습</p>
+  <h1>Keras 딥러닝</h1>
+  <nav class="lesson-tabs" aria-label="학습 자료 유형">
+    <a aria-current="page" href="practice.html">실습</a>
+    <a href="concept.html">개념</a>
+  </nav>
+</header>
+<div class="lesson-content"><h2>시작 코드</h2>
+<pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
 
-tf.keras.utils.set_random_seed(42)
-df = pd.read_csv(&quot;study/data/customers.csv&quot;).drop_duplicates(&quot;customer_id&quot;)
-features = [&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;tickets&quot;, &quot;autopay&quot;]
+<span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"study/data/customers.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span>
+<span class="n">features</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"tenure"</span><span class="p">,</span> <span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">,</span> <span class="s2">"tickets"</span><span class="p">,</span> <span class="s2">"autopay"</span><span class="p">]</span>
 </code></pre>
 <h2>문제</h2>
 <ol>
@@ -41,6 +60,9 @@ features = [&quot;tenure&quot;, &quot;monthly_fee&quot;, &quot;usage_gb&quot;, &
 <li><code>reg_metrics</code>에서 손실과 MAE를 확인할 수 있습니다.</li>
 <li>새 커널에서 처음부터 실행해도 학습과 평가가 끝납니다. 초기 5 epoch 수치는 환경에 따라 달라질 수 있습니다.</li>
 </ul>
-  </main>
+</div>
+<nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../05-machine-learning/practice.html">이전 챕터</a> · <a href="../07-mock-exam/practice.html">다음 챕터</a></nav>
+    </main>
+  </div>
 </body>
 </html>

@@ -4,26 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>01. Python·NumPy와 CSV · 실습</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="brand" href="../index.html">AICE Associate 학습 자료</a>
-      <a class="format-link" href="practice.md">Markdown 보기</a>
+      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">A</span>AICE Associate</a>
+      <nav aria-label="교재">
+        <a href="../index.html">목차</a>
+        <a href="practice.md">Markdown</a>
+      </nav>
     </div>
   </header>
-  <main>
-<h1>01. Python·NumPy와 CSV · 실습</h1>
-<nav class="chapter-links" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../02-query-aggregate-join/practice.html">다음 챕터</a></nav>
-<h2>시작 코드</h2>
+  <div class="page-grid lesson">
+<aside class="sidebar"><nav aria-label="챕터"><p class="sidebar-label">챕터</p><ol><li><a href="../01-python-pandas/practice.html" aria-current="page"><span>01</span>Python·NumPy와 CSV</a></li>
+<li><a href="../02-query-aggregate-join/practice.html"><span>02</span>조건 조회·집계·결합</a></li>
+<li><a href="../03-eda-visualization/practice.html"><span>03</span>탐색·통계·시각화</a></li>
+<li><a href="../04-preprocessing/practice.html"><span>04</span>전처리와 데이터 누수</a></li>
+<li><a href="../05-machine-learning/practice.html"><span>05</span>머신러닝 분류·회귀</a></li>
+<li><a href="../06-keras/practice.html"><span>06</span>Keras 딥러닝</a></li>
+<li><a href="../07-mock-exam/practice.html"><span>07</span>90분 종합 모의고사</a></li></ol></nav></aside>
+    <main id="main" tabindex="-1">
+<header class="lesson-header">
+  <p class="lesson-section">챕터 01 <span>·</span> 실습</p>
+  <h1>Python·NumPy와 CSV</h1>
+  <nav class="lesson-tabs" aria-label="학습 자료 유형">
+    <a aria-current="page" href="practice.html">실습</a>
+    <a href="concept.html">개념</a>
+  </nav>
+</header>
+<div class="lesson-content"><h2>시작 코드</h2>
 <p>AICE 폴더에서 JupyterLab을 열고 그 위치에 새 노트북을 만듭니다. 아래 셀을 먼저 실행하세요.</p>
-<pre><code class="language-python">from pathlib import Path
-import numpy as np
-import pandas as pd
+<pre><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-data_dir = Path(&quot;study/data&quot;)
-df = pd.read_csv(data_dir / &quot;customers.csv&quot;)
+<span class="n">data_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"study/data"</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">data_dir</span> <span class="o">/</span> <span class="s2">"customers.csv"</span><span class="p">)</span>
 </code></pre>
 <h2>문제</h2>
 <ol>
@@ -39,6 +58,9 @@ df = pd.read_csv(data_dir / &quot;customers.csv&quot;)
 <li><code>preview</code>는 5행 × 2열의 DataFrame입니다.</li>
 <li>새 커널에서 첫 셀부터 실행해도 같은 결과를 얻습니다.</li>
 </ul>
-  </main>
+</div>
+<nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../02-query-aggregate-join/practice.html">다음 챕터</a></nav>
+    </main>
+  </div>
 </body>
 </html>

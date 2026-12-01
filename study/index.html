@@ -4,74 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AICE Associate 학습 자료</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
   <header class="masthead">
     <div class="masthead-inner">
-      <a class="brand" href="index.html">AICE Associate 학습 자료</a>
-      <a class="format-link" href="README.md">Markdown 보기</a>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>AICE Associate</a>
+      <nav aria-label="교재">
+        <a href="index.html">목차</a>
+        <a href="README.md">Markdown</a>
+      </nav>
     </div>
   </header>
-  <main>
+  <div class="page-grid overview">
+
+    <main id="main" tabindex="-1">
+<section class="overview-hero">
 <h1>AICE Associate 학습 자료</h1>
 <p>Python으로 CSV를 읽는 첫 실습부터 90분 종합 모의고사까지 이어지는 교재입니다. 각 챕터에서 <strong>개념 → 코드 예제 → 직접 풀이 → 결과 확인</strong> 순서로 진행하세요.</p>
-<h2>챕터 목차</h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>챕터</th>
-<th>개념</th>
-<th>실습</th>
-<th>챕터 권장 시간</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>01. Python·NumPy와 CSV</td>
-<td><a href="01-python-pandas/concept.html">개념</a></td>
-<td><a href="01-python-pandas/practice.html">실습</a></td>
-<td>45–75분</td>
-</tr>
-<tr>
-<td>02. 조건 조회·집계·결합</td>
-<td><a href="02-query-aggregate-join/concept.html">개념</a></td>
-<td><a href="02-query-aggregate-join/practice.html">실습</a></td>
-<td>60–90분</td>
-</tr>
-<tr>
-<td>03. 탐색·통계·시각화</td>
-<td><a href="03-eda-visualization/concept.html">개념</a></td>
-<td><a href="03-eda-visualization/practice.html">실습</a></td>
-<td>60–90분</td>
-</tr>
-<tr>
-<td>04. 전처리와 데이터 누수</td>
-<td><a href="04-preprocessing/concept.html">개념</a></td>
-<td><a href="04-preprocessing/practice.html">실습</a></td>
-<td>75–100분</td>
-</tr>
-<tr>
-<td>05. 머신러닝 분류·회귀</td>
-<td><a href="05-machine-learning/concept.html">개념</a></td>
-<td><a href="05-machine-learning/practice.html">실습</a></td>
-<td>90–120분</td>
-</tr>
-<tr>
-<td>06. Keras 딥러닝</td>
-<td><a href="06-keras/concept.html">개념</a></td>
-<td><a href="06-keras/practice.html">실습</a></td>
-<td>90–120분</td>
-</tr>
-<tr>
-<td>07. 90분 종합 모의고사</td>
-<td><a href="07-mock-exam/concept.html">개념</a></td>
-<td><a href="07-mock-exam/practice.html">실습</a></td>
-<td>90분 + 오답 45분</td>
-</tr>
-</tbody>
-</table></div>
+
+<a class="primary-link" href="01-python-pandas/concept.html#day-01-review">1일차 복습 보기 <span aria-hidden="true">↗</span></a>
+</section>
+<section class="overview-chapters" aria-labelledby="chapter-title">
+<h2 id="chapter-title">챕터 목차</h2>
+<ul class="chapter-grid"><li class="chapter-card">
+  <div class="chapter-card-meta"><span>01</span><span>45–75분</span></div>
+  <h3>Python·NumPy와 CSV</h3>
+  <div class="chapter-actions">
+    <a href="01-python-pandas/concept.html">개념<span class="sr-only"> · Python·NumPy와 CSV</span></a>
+    <a href="01-python-pandas/practice.html">실습<span class="sr-only"> · Python·NumPy와 CSV</span></a>
+  </div>
+</li>
+<li class="chapter-card">
+  <div class="chapter-card-meta"><span>02</span><span>60–90분</span></div>
+  <h3>조건 조회·집계·결합</h3>
+  <div class="chapter-actions">
+    <a href="02-query-aggregate-join/concept.html">개념<span class="sr-only"> · 조건 조회·집계·결합</span></a>
+    <a href="02-query-aggregate-join/practice.html">실습<span class="sr-only"> · 조건 조회·집계·결합</span></a>
+  </div>
+</li>
+<li class="chapter-card">
+  <div class="chapter-card-meta"><span>03</span><span>60–90분</span></div>
+  <h3>탐색·통계·시각화</h3>
+  <div class="chapter-actions">
+    <a href="03-eda-visualization/concept.html">개념<span class="sr-only"> · 탐색·통계·시각화</span></a>
+    <a href="03-eda-visualization/practice.html">실습<span class="sr-only"> · 탐색·통계·시각화</span></a>
+  </div>
+</li>
+<li class="chapter-card">
+  <div class="chapter-card-meta"><span>04</span><span>75–100분</span></div>
+  <h3>전처리와 데이터 누수</h3>
+  <div class="chapter-actions">
+    <a href="04-preprocessing/concept.html">개념<span class="sr-only"> · 전처리와 데이터 누수</span></a>
+    <a href="04-preprocessing/practice.html">실습<span class="sr-only"> · 전처리와 데이터 누수</span></a>
+  </div>
+</li>
+<li class="chapter-card">
+  <div class="chapter-card-meta"><span>05</span><span>90–120분</span></div>
+  <h3>머신러닝 분류·회귀</h3>
+  <div class="chapter-actions">
+    <a href="05-machine-learning/concept.html">개념<span class="sr-only"> · 머신러닝 분류·회귀</span></a>
+    <a href="05-machine-learning/practice.html">실습<span class="sr-only"> · 머신러닝 분류·회귀</span></a>
+  </div>
+</li>
+<li class="chapter-card">
+  <div class="chapter-card-meta"><span>06</span><span>90–120분</span></div>
+  <h3>Keras 딥러닝</h3>
+  <div class="chapter-actions">
+    <a href="06-keras/concept.html">개념<span class="sr-only"> · Keras 딥러닝</span></a>
+    <a href="06-keras/practice.html">실습<span class="sr-only"> · Keras 딥러닝</span></a>
+  </div>
+</li>
+<li class="chapter-card">
+  <div class="chapter-card-meta"><span>07</span><span>90분 + 오답 45분</span></div>
+  <h3>90분 종합 모의고사</h3>
+  <div class="chapter-actions">
+    <a href="07-mock-exam/concept.html">개념<span class="sr-only"> · 90분 종합 모의고사</span></a>
+    <a href="07-mock-exam/practice.html">실습<span class="sr-only"> · 90분 종합 모의고사</span></a>
+  </div>
+</li></ul>
+</section>
+<div class="overview-details">
 <p>권장 시간은 이 교재를 한 번 진행하는 기준입니다. 시험까지 남은 학습 시간은 반복 풀이와 오답 보완에 쓰세요.</p>
+<p><a href="../AICE_DAY01.ipynb">1일차 실습 노트북</a></p>
 <h2>JupyterLab에서 시작하기</h2>
 <ol>
 <li>AICE 폴더의 <code>Start-AICE-JupyterLab.cmd</code>를 더블클릭합니다.</li>
@@ -130,6 +147,8 @@
 </tbody>
 </table></div>
 <p>실제 시험의 파일 배치와 제출 절차는 <a href="https://aice.study/certi/practice/examRoom">AICE 공식 사전 환경 안내</a>에서 확인하세요.</p>
-  </main>
+</div>
+    </main>
+  </div>
 </body>
 </html>
