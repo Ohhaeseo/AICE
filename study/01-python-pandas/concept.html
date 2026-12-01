@@ -88,39 +88,41 @@
 <p><code>FileNotFoundError</code>가 나면 먼저 <code>Path.cwd()</code>와 파일 위치를 비교하세요. 이 교재는 AICE 폴더에서 JupyterLab을 실행하는 구조입니다.</p>
 <p><a href="https://pandas.pydata.org/docs/getting_started/index.html">판다스 시작 가이드</a></p>
 <h2 id="day-01-review">1일차 대화 복습</h2>
+<h3>Python에서 표를 불러올 때 쓰는 이름</h3>
+<ul>
+<li><strong>CSV</strong>는 Comma-Separated Values의 줄임말로, 값을 쉼표로 구분한 파일 형식입니다. <strong>.csv</strong>는 그 형식을 표시하는 파일 이름의 확장자예요.</li>
+<li><code>import pandas as pd</code>는 Pandas를 <code>pd</code>라는 별명으로 부르겠다는 뜻이고, <code>import numpy as np</code>는 NumPy를 <code>np</code>라고 부르겠다는 뜻이에요.</li>
+<li><code>df</code>는 DataFrame의 줄임말로 흔히 쓰는 변수 이름이에요. <code>df = pd.read_csv(...)</code>는 CSV를 표로 읽고, 그 표를 <code>df</code>라는 이름으로 다시 사용할 수 있게 담는 코드입니다.</li>
+</ul>
 <h3>1. 셀을 바꾸면 다시 실행하기</h3>
 <p>첫 셀에 <code>fee = 30</code>, 다음 셀에 <code>print(fee * 2)</code>를 적고 순서대로 실행하면 <code>60</code>이 나옵니다. 첫 셀을 <code>fee = 50</code>으로 바꾼 뒤 두 번째 셀만 실행해도 <code>60</code>이 나옵니다. 첫 셀을 다시 실행하면 커널이 새 값 <code>50</code>을 기억하므로 두 번째 셀의 결과가 <code>100</code>으로 바뀝니다. 커널을 재시작하면 기억하던 변수들이 사라지므로 CSV 읽기 셀부터 실행하세요.</p>
 <h3>2. CSV 경로와 NumPy 배열</h3>
 <p><code>study/data/customers.csv</code>는 현재 작업 폴더 아래의 <code>study</code> → <code>data</code> → <code>customers.csv</code>를 뜻합니다. 파일을 못 찾으면 <code>Path.cwd()</code>로 기준 폴더를 확인하세요. 이 교재에서는 <code>study</code>가 보이는 AICE 폴더 최상위에서 노트북을 만듭니다.</p>
-<p>Python 리스트끼리 <code>+</code>를 쓰면 이어 붙습니다. NumPy 배열에 숫자 하나를 더하면 <strong>모든 원소에 각각</strong> 더해집니다. <code>np.array([2, 4, 6]) + 10</code>은 <code>[12, 14, 16]</code>을 뜻합니다. 실습 1번의 <code>adjusted</code>는 <code>[8, 13, 18, 23]</code>입니다.</p>
+<p>Python 리스트끼리 <code>+</code>를 쓰면 이어 붙습니다. NumPy 배열에 숫자 하나를 더하면 <strong>모든 원소에 각각</strong> 더해집니다. <code>np.array([2, 4, 6]) + 10</code>은 <code>[12, 14, 16]</code>을 뜻합니다.</p>
 <h3>3. 행과 열을 선택하고 결과 확인하기</h3>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>코드</th>
 <th>뜻</th>
-<th>이번 실습에서 확인한 것</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>df.shape</code></td>
-<td><code>(행 수, 열 수)</code> 튜플</td>
-<td><code>(244, 10)</code>을 <code>dimensions</code>에 저장</td>
+<td><code>(행 수, 열 수)</code> 튜플을 가져와요. 튜플은 순서가 있는 값 묶음이에요.</td>
 </tr>
 <tr>
 <td><code>df[&quot;monthly_fee&quot;]</code></td>
-<td>월 요금 한 열을 Series로 선택</td>
-<td>열 하나의 값과 행 인덱스</td>
+<td>월 요금 한 열을 Series로 가져와요.</td>
 </tr>
 <tr>
-<td><code>df[[&quot;customer_id&quot;, &quot;monthly_fee&quot;]].head(5)</code></td>
-<td>두 열을 골라 처음 5행을 DataFrame으로 선택</td>
-<td><code>preview</code>는 5행 × 2열</td>
+<td><code>df[[&quot;region&quot;, &quot;plan&quot;]].head(2)</code></td>
+<td>두 열을 골라 현재 순서에서 처음 2행을 표로 가져와요.</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>preview</code> 첫 행의 <code>NaN</code>은 CSV에서 월 요금이 비어 있었다는 뜻입니다. 문제에서 처음 5행을 가져오라고 했으므로 그대로 둡니다.</p>
+<p><code>NaN</code>은 데이터에 값이 비어 있다는 표시예요. <code>df[&quot;monthly_fee&quot;].isna()</code>는 월 요금이 비어 있는 행마다 <code>True</code>를 만들고, <code>.sum()</code>을 이어 쓰면 빈 행의 수를 셀 수 있어요.</p>
 <h3>4. <code>dtypes</code>와 <code>info()</code>의 차이</h3>
 <p>선생님이 “24명”이라고 <strong>말하면</strong> 그 자리에서 들을 수 있습니다. “24명”이라고 적힌 <strong>종이를 건네주면</strong> 나중에 다시 꺼낼 수 있습니다. <code>info()</code>는 표의 요약을 화면에 보여주는 쪽이고, <code>dtypes</code>는 열별 자료형 목록을 돌려줘 변수에 담을 수 있는 쪽입니다.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -133,8 +135,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>column_types = df.dtypes</code></td>
-<td><code>print(column_types)</code>를 실행하면 열별 자료형을 볼 수 있음</td>
+<td><code>types = df.dtypes</code></td>
+<td><code>print(types)</code>를 실행하면 열별 자료형을 볼 수 있음</td>
 <td>열 이름과 자료형이 담긴 Series</td>
 </tr>
 <tr>
@@ -144,12 +146,11 @@
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-python"><span class="n">column_types</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">dtypes</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">column_types</span><span class="p">[</span><span class="s2">"monthly_fee"</span><span class="p">])</span>  <span class="c1"># float64</span>
-
-<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>  <span class="c1"># monthly_fee: 231 non-null</span>
+<pre><code class="language-python"><span class="n">types</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">dtypes</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">types</span><span class="p">[</span><span class="s2">"tenure"</span><span class="p">])</span>  <span class="c1"># 일반적으로 int64</span>
+<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
 </code></pre>
-<p><code>231 non-null</code>은 <strong>값이 있는 행이 231개</strong>라는 뜻입니다. 전체 244행에서 빼면 월 요금이 비어 있는 행은 <strong>13개</strong>입니다. 이처럼 <code>dtypes</code>로는 자료형을 다시 꺼내 쓰고, <code>info()</code>로는 표의 상태를 한 번에 살펴볼 수 있습니다.</p>
+<p>표가 5행이고 어느 열에 <code>4 non-null</code>이 표시되면 <strong>4행에 값이 있고 1행이 비어 있다</strong>는 뜻입니다. <code>dtypes</code>와 <code>shape</code>는 표가 가진 속성이므로 괄호 없이 읽어요. <code>info()</code>와 <code>head()</code>는 행동을 시키는 메서드라 괄호를 붙여 호출해요. 예를 들어 <code>head(2)</code>의 <code>2</code>는 몇 행을 가져올지 알려주는 값이에요.</p>
 </div>
 <nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../02-query-aggregate-join/concept.html">다음 챕터</a></nav>
     </main>

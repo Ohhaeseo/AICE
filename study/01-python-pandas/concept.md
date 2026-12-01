@@ -39,6 +39,12 @@ print(df["monthly_fee"].dtype)
 
 ## 1일차 대화 복습
 
+### Python에서 표를 불러올 때 쓰는 이름
+
+- **CSV**는 Comma-Separated Values의 줄임말로, 값을 쉼표로 구분한 파일 형식입니다. **.csv**는 그 형식을 표시하는 파일 이름의 확장자예요.
+- `import pandas as pd`는 Pandas를 `pd`라는 별명으로 부르겠다는 뜻이고, `import numpy as np`는 NumPy를 `np`라고 부르겠다는 뜻이에요.
+- `df`는 DataFrame의 줄임말로 흔히 쓰는 변수 이름이에요. `df = pd.read_csv(...)`는 CSV를 표로 읽고, 그 표를 `df`라는 이름으로 다시 사용할 수 있게 담는 코드입니다.
+
 ### 1. 셀을 바꾸면 다시 실행하기
 
 첫 셀에 `fee = 30`, 다음 셀에 `print(fee * 2)`를 적고 순서대로 실행하면 `60`이 나옵니다. 첫 셀을 `fee = 50`으로 바꾼 뒤 두 번째 셀만 실행해도 `60`이 나옵니다. 첫 셀을 다시 실행하면 커널이 새 값 `50`을 기억하므로 두 번째 셀의 결과가 `100`으로 바뀝니다. 커널을 재시작하면 기억하던 변수들이 사라지므로 CSV 읽기 셀부터 실행하세요.
@@ -47,17 +53,17 @@ print(df["monthly_fee"].dtype)
 
 `study/data/customers.csv`는 현재 작업 폴더 아래의 `study` → `data` → `customers.csv`를 뜻합니다. 파일을 못 찾으면 `Path.cwd()`로 기준 폴더를 확인하세요. 이 교재에서는 `study`가 보이는 AICE 폴더 최상위에서 노트북을 만듭니다.
 
-Python 리스트끼리 `+`를 쓰면 이어 붙습니다. NumPy 배열에 숫자 하나를 더하면 **모든 원소에 각각** 더해집니다. `np.array([2, 4, 6]) + 10`은 `[12, 14, 16]`을 뜻합니다. 실습 1번의 `adjusted`는 `[8, 13, 18, 23]`입니다.
+Python 리스트끼리 `+`를 쓰면 이어 붙습니다. NumPy 배열에 숫자 하나를 더하면 **모든 원소에 각각** 더해집니다. `np.array([2, 4, 6]) + 10`은 `[12, 14, 16]`을 뜻합니다.
 
 ### 3. 행과 열을 선택하고 결과 확인하기
 
-| 코드 | 뜻 | 이번 실습에서 확인한 것 |
-| --- | --- | --- |
-| `df.shape` | `(행 수, 열 수)` 튜플 | `(244, 10)`을 `dimensions`에 저장 |
-| `df["monthly_fee"]` | 월 요금 한 열을 Series로 선택 | 열 하나의 값과 행 인덱스 |
-| `df[["customer_id", "monthly_fee"]].head(5)` | 두 열을 골라 처음 5행을 DataFrame으로 선택 | `preview`는 5행 × 2열 |
+| 코드 | 뜻 |
+| --- | --- |
+| `df.shape` | `(행 수, 열 수)` 튜플을 가져와요. 튜플은 순서가 있는 값 묶음이에요. |
+| `df["monthly_fee"]` | 월 요금 한 열을 Series로 가져와요. |
+| `df[["region", "plan"]].head(2)` | 두 열을 골라 현재 순서에서 처음 2행을 표로 가져와요. |
 
-`preview` 첫 행의 `NaN`은 CSV에서 월 요금이 비어 있었다는 뜻입니다. 문제에서 처음 5행을 가져오라고 했으므로 그대로 둡니다.
+`NaN`은 데이터에 값이 비어 있다는 표시예요. `df["monthly_fee"].isna()`는 월 요금이 비어 있는 행마다 `True`를 만들고, `.sum()`을 이어 쓰면 빈 행의 수를 셀 수 있어요.
 
 ### 4. `dtypes`와 `info()`의 차이
 
@@ -65,14 +71,13 @@ Python 리스트끼리 `+`를 쓰면 이어 붙습니다. NumPy 배열에 숫자
 
 | 표현 | 화면에서 확인하는 것 | 변수에 담기는 것 |
 | --- | --- | --- |
-| `column_types = df.dtypes` | `print(column_types)`를 실행하면 열별 자료형을 볼 수 있음 | 열 이름과 자료형이 담긴 Series |
+| `types = df.dtypes` | `print(types)`를 실행하면 열별 자료형을 볼 수 있음 | 열 이름과 자료형이 담긴 Series |
 | `summary = df.info()` | 실행하자마자 행·열 수, 결측이 아닌 값의 개수, 자료형, 메모리 요약이 표시됨 | `None` |
 
 ```python
-column_types = df.dtypes
-print(column_types["monthly_fee"])  # float64
-
-df.info()  # monthly_fee: 231 non-null
+types = df.dtypes
+print(types["tenure"])  # 일반적으로 int64
+df.info()
 ```
 
-`231 non-null`은 **값이 있는 행이 231개**라는 뜻입니다. 전체 244행에서 빼면 월 요금이 비어 있는 행은 **13개**입니다. 이처럼 `dtypes`로는 자료형을 다시 꺼내 쓰고, `info()`로는 표의 상태를 한 번에 살펴볼 수 있습니다.
+표가 5행이고 어느 열에 `4 non-null`이 표시되면 **4행에 값이 있고 1행이 비어 있다**는 뜻입니다. `dtypes`와 `shape`는 표가 가진 속성이므로 괄호 없이 읽어요. `info()`와 `head()`는 행동을 시키는 메서드라 괄호를 붙여 호출해요. 예를 들어 `head(2)`의 `2`는 몇 행을 가져올지 알려주는 값이에요.

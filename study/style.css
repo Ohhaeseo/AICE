@@ -30,6 +30,7 @@ a[aria-current="page"] { font-weight: 750; }
 .brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: white; font: 800 15px/1 system-ui, sans-serif; }
 .page-grid { max-width: 1260px; padding: clamp(1.2rem, 4vw, 3rem); margin-inline: auto; }
 .lesson { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: clamp(1.8rem, 4vw, 3.75rem); align-items: start; }
+.lesson.reference { grid-template-columns: minmax(0, 52rem); justify-content: center; }
 .sidebar { position: sticky; top: 1.5rem; padding: .35rem 0 0; }
 .sidebar-label { color: var(--muted); font-weight: 750; font-size: .8rem; margin: .4rem 0 .75rem .8rem; }
 .sidebar ol { margin: 0; padding: 0; list-style: none; }

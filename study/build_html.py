@@ -69,7 +69,7 @@ def render():
         title = raw.splitlines()[0].removeprefix("# ")
         fragments = raw.split("\n\n", 2)
         is_index = source.name == "README.md"
-        prefix = "" if is_index else "../"
+        prefix = "" if source.parent == STUDY else "../"
         side = ""
         if is_index:
             layout = "overview"
@@ -85,6 +85,13 @@ def render():
 {chapter_cards(chapters)}
 </section>
 <div class="overview-details">{body}</div>'''
+        elif source.parent == STUDY:
+            layout = "lesson reference"
+            note = local_links(markdown.render(raw.partition("\n\n")[2]))
+            body = f'''<header class="lesson-header">
+  <h1>{escape(title)}</h1>
+</header>
+<div class="lesson-content">{note}</div>'''
         else:
             layout = "lesson"
             number = source.parent.name.split("-", 1)[0]

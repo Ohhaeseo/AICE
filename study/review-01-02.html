@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AICE 1·2일차 암기노트</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>AICE Associate</a>
+      <nav aria-label="교재">
+        <a href="index.html">목차</a>
+        <a href="review-01-02.md">Markdown</a>
+      </nav>
+    </div>
+  </header>
+  <div class="page-grid lesson reference">
+
+    <main id="main" tabindex="-1">
+<header class="lesson-header">
+  <h1>AICE 1·2일차 암기노트</h1>
+</header>
+<div class="lesson-content"><p><strong>읽기 → 고르기 → 묶어 계산하기 → 키로 연결하기 → 위아래로 쌓기.</strong> 문제를 읽고 이 중 어떤 일을 하라는지 먼저 고르세요.</p>
+<h2>1일차 · 표를 읽고 구조 확인</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>떠올릴 질문</th>
+<th>코드</th>
+<th>이렇게 기억하기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV를 어떻게 표로 열지?</td>
+<td><code>df = pd.read_csv(&quot;파일.csv&quot;)</code></td>
+<td><code>pd</code>는 Pandas 도구의 별명, <code>df</code>는 표를 담은 변수예요.</td>
+</tr>
+<tr>
+<td>몇 행, 몇 열이지?</td>
+<td><code>df.shape</code></td>
+<td>결과는 <code>(행, 열)</code> 순서예요. <code>shape</code>는 속성이라 괄호를 붙이지 않아요.</td>
+</tr>
+<tr>
+<td>한 열과 두 열을 어떻게 고르지?</td>
+<td><code>df[&quot;a&quot;]</code> / <code>df[[&quot;a&quot;, &quot;b&quot;]]</code></td>
+<td>열 이름 하나는 Series, 열 이름 목록을 주면 DataFrame이에요.</td>
+</tr>
+<tr>
+<td>앞뒤 몇 행을 볼까?</td>
+<td><code>df.head(5)</code> / <code>df.tail(5)</code></td>
+<td><code>head</code>는 위쪽, <code>tail</code>은 아래쪽이에요. 현재 표의 순서가 기준이에요.</td>
+</tr>
+<tr>
+<td>열마다 무슨 자료형이지?</td>
+<td><code>types = df.dtypes</code></td>
+<td>자료형 목록을 받아 변수에 넣을 수 있어요.</td>
+</tr>
+<tr>
+<td>표 전체를 한 번에 살펴볼까?</td>
+<td><code>df.info()</code></td>
+<td>행·열, 결측이 아닌 값의 수, 자료형을 화면에 보여주고 <code>None</code>을 돌려줘요.</td>
+</tr>
+<tr>
+<td>빈칸이 몇 개지?</td>
+<td><code>df[&quot;a&quot;].isna().sum()</code></td>
+<td>빈칸에 <code>True</code> 표시를 한 뒤 그 개수를 세요.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>기억법</strong> — <code>dtypes</code>는 <strong>종이를 건네주는 것</strong>, <code>info()</code>는 <strong>말로 알려주는 것</strong>이에요. 예를 들어 월 요금 열이 <code>231 non-null</code>이고 전체가 244행이면, 요금이 기록된 행은 231개, 빈 행은 13개예요.</p>
+<p><code>np.array([2, 4, 6]) + 10</code>은 <strong>각 값에</strong> 10을 더해서 <code>[12, 14, 16]</code>을 만들어요. Python 리스트끼리의 <code>+</code>는 리스트를 이어 붙여요. 셀을 고친 뒤 다시 실행해야 커널이 새 값을 기억하고, 커널을 재시작하면 CSV 읽기 셀부터 다시 실행해야 해요.</p>
+<h2>2일차 · 고르기, 묶기, 연결하기, 쌓기</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>지문에 나오는 말</th>
+<th>떠올릴 코드</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>조건을 만족하는 행에서 특정 열만 고른다</td>
+<td><code>df.loc[조건, [&quot;열1&quot;, &quot;열2&quot;]]</code></td>
+<td>쉼표 앞은 <strong>행</strong>, 뒤는 <strong>열</strong>이에요. <code>iloc</code>는 이름 대신 위치로 골라요.</td>
+</tr>
+<tr>
+<td>두 조건이 모두 참이어야 한다</td>
+<td><code>(조건1) &amp; (조건2)</code></td>
+<td>비교식마다 괄호를 써요. <code>|</code>는 둘 중 하나 이상, <code>&gt;=</code>는 경계값을 포함해요.</td>
+</tr>
+<tr>
+<td>큰 값부터 보인다</td>
+<td><code>.sort_values(&quot;기준&quot;, ascending=False)</code></td>
+<td>내림차순, 즉 큰 값 → 작은 값이에요.</td>
+</tr>
+<tr>
+<td>그룹별로 여러 계산을 한 표에 정리한다</td>
+<td><code>.groupby(&quot;그룹&quot;, as_index=False).agg(...)</code></td>
+<td><code>새_열=(&quot;원본_열&quot;, &quot;계산&quot;)</code>. <code>as_index=False</code>는 그룹 이름을 일반 열로 남겨요.</td>
+</tr>
+<tr>
+<td>키가 같은 곳에 값을 붙이고 원본 행을 유지한다</td>
+<td><code>df.merge(other, on=&quot;키&quot;, how=&quot;left&quot;)</code></td>
+<td>왼쪽 표의 행을 남겨요. 오른쪽에서 키가 중복되면 결과 행이 늘 수 있어요.</td>
+</tr>
+<tr>
+<td>두 표를 위아래로 붙이고 인덱스를 처음부터 매긴다</td>
+<td><code>pd.concat([위, 아래], axis=0, ignore_index=True)</code></td>
+<td><code>axis=0</code>은 행 방향, <code>ignore_index=True</code>는 새 인덱스가 0부터라는 뜻이에요.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>집계 기억법</strong> — 월 요금이 <strong>30, 빈칸, 50</strong>이면 <code>size</code>는 빈칸도 포함해 <strong>3</strong>, <code>count</code>는 값이 있는 자리만 세어 <strong>2</strong>, <code>mean</code>은 값이 있는 자리의 평균이라 <strong>40</strong>이에요. 요금제별 결과의 열 이름을 지문에서 <code>known_fees</code>로 줬다면 복수형 <code>s</code>까지 그대로 적어요.</p>
+<p><strong>결합 기억법</strong> — <code>merge</code>는 <strong>같은 키를 찾아 옆에</strong>, <code>concat</code>은 <strong>주어진 순서대로 아래에</strong> 붙여요. <code>validate=&quot;many_to_one&quot;</code>은 고객 여러 명이 오른쪽 요금제 표의 한 줄을 참조한다는 조건을 확인해요.</p>
+<h2>가리고 말해보기</h2>
+<ol>
+<li><code>(244, 10)</code>에서 행은 몇 개고 열은 몇 개일까요?</li>
+<li><code>[30, NaN, 50]</code>의 <code>size</code>, <code>count</code>, <code>mean</code>을 각각 말해보세요.</li>
+<li>요금제가 맞는 고객에게 등급을 붙이고 고객을 모두 남기려면 어떤 결합을 쓸까요?</li>
+<li>앞 10행과 뒤 10행을 붙여 인덱스를 새로 매기면 끝 번호는 몇 번일까요?</li>
+</ol>
+<p><strong>정답</strong> — ① 244행, 10열 ② 3, 2, 40 ③ 요금제 열을 키로 하는 <code>merge(..., how=&quot;left&quot;)</code> ④ 19번</p>
+<p><a href="01-python-pandas/practice.html">1일차 실습</a> · <a href="02-query-aggregate-join/practice.html">2일차 실습</a> · <a href="index.html">전체 목차</a></p>
+</div>
+    </main>
+  </div>
+</body>
+</html>
