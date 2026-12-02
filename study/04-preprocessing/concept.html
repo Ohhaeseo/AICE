@@ -35,64 +35,235 @@
     <a href="practice.html">실습</a>
   </nav>
 </header>
-<div class="lesson-content"><h2>데이터 정리와 학습되는 변환</h2>
-<p>ID 중복 제거처럼 규칙이 정해진 작업과, 중앙값·평균·범주를 데이터에서 배우는 작업을 구별합니다. 학습되는 변환은 데이터 분할 후 학습 세트에 <code>fit</code>하고, 평가 세트에는 그대로 <code>transform</code>합니다.</p>
+<div class="lesson-content"><h2>1. 전처리는 왜 하나요?</h2>
+<p>3일차에는 <code>isna().sum()</code>으로 <strong>어디가 비어 있는지</strong> 봤어요. 전처리는 그다음 단계예요. 같은 기록이 반복됐는지 확인하고, 숫자로 읽어야 할 값의 자료형을 맞추고, 모델이 사용할 수 있도록 빈칸과 범주를 처리합니다.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>상황</th>
-<th>선택지</th>
-<th>점검할 것</th>
+<th>만난 상황</th>
+<th>먼저 물어볼 것</th>
+<th>떠올릴 도구</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>비어 있는 수치</td>
-<td><code>SimpleImputer(strategy=&quot;median&quot;)</code></td>
-<td>학습 세트 중앙값 사용</td>
+<td>여러 행에 같은 ID가 있다</td>
+<td>이 표에서 한 ID가 한 행이어야 하나?</td>
+<td><code>duplicated()</code>, <code>drop_duplicates()</code></td>
 </tr>
 <tr>
-<td>명목 범주</td>
-<td><code>OneHotEncoder(handle_unknown=&quot;ignore&quot;)</code></td>
-<td>평가 시 새 범주 처리</td>
+<td>중간에 빈칸이 있다</td>
+<td>빈 행을 빼야 하나, 특정 값으로 채워야 하나?</td>
+<td><code>isna()</code>, <code>dropna()</code>, <code>fillna()</code>, <code>SimpleImputer</code></td>
 </tr>
 <tr>
-<td>크기가 다른 수치</td>
-<td><code>StandardScaler()</code></td>
-<td>분할 전에 전체 평균을 사용하지 않기</td>
+<td>어떤 값이 유난히 크거나 작다</td>
+<td>찾기만 하나, 처리까지 하나? 어떤 범위를 쓰나?</td>
+<td><code>quantile()</code>, IQR, 조건식</td>
 </tr>
 <tr>
-<td>이상치</td>
-<td>IQR, 도메인 기준</td>
-<td>컷오프를 계산한 데이터와 삭제 조건 확인</td>
+<td>숫자처럼 보이는데 문자열이다</td>
+<td>숫자로 바꾸고 실패한 값은 어떻게 처리하나?</td>
+<td><code>pd.to_numeric()</code></td>
+</tr>
+<tr>
+<td>도시처럼 순서 없는 이름이 있다</td>
+<td>모델이 범주를 숫자 입력으로 읽으려면?</td>
+<td><code>OneHotEncoder</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>IQR은 Q3 − Q1입니다. 일반적인 탐색 기준은 Q1 − 1.5×IQR과 Q3 + 1.5×IQR입니다. 삭제를 지시받았을 때는 경계 포함 여부를 읽으세요.</p>
-<h2>실행 예제</h2>
+<p>시험 지문에서 <strong>확인·저장·삭제·대치·변환</strong> 중 무엇을 요구하는지 먼저 찾으세요. 같은 빈칸도 ‘몇 개인지 확인’과 ‘중앙값으로 채우기’는 실행하는 코드가 달라요.</p>
+<blockquote class="convention">
+<p><strong>약속 · 표시 읽는 법</strong> — 아래에서 <strong>관례</strong>는 널리 쓰는 기준, <strong>기본값</strong>은 옵션을 생략했을 때의 동작, <strong>지문 지정값</strong>은 그 문제에서 따라야 할 값이에요. 기준이나 값이 지문에 적혀 있으면 그 값을 사용하세요.</p>
+</blockquote>
+<h2>2. 중복과 결측은 어떻게 다를까요?</h2>
+<p><strong>중복</strong>은 같은 기준으로 행이 여러 번 나오는 것이고, <strong>결측</strong>은 행 안에서 어떤 값이 비어 있는 것이에요. 예를 들어 A01에 같은 구매가 두 번 기록된 것과 A02의 가격이 비어 있는 건 서로 다른 문제입니다.</p>
 <pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
 
-<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"study/data/customers.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)</span>
-<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">,</span> <span class="s2">"plan"</span><span class="p">]]</span>
-<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"churn"</span><span class="p">]</span>
-<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
-    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
-<span class="p">)</span>
-<span class="n">prep</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
-    <span class="p">(</span><span class="s2">"num"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="n">StandardScaler</span><span class="p">()),</span>
-     <span class="p">[</span><span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">]),</span>
-    <span class="p">(</span><span class="s2">"cat"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">sparse_output</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="p">[</span><span class="s2">"plan"</span><span class="p">]),</span>
-<span class="p">])</span>
-<span class="n">train_ready</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
-<span class="n">test_ready</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">train_ready</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">test_ready</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">people</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"member_id"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A01"</span><span class="p">,</span> <span class="s2">"A01"</span><span class="p">,</span> <span class="s2">"A02"</span><span class="p">,</span> <span class="s2">"A03"</span><span class="p">],</span>
+    <span class="s2">"price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">50</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">people</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"member_id"</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="n">members</span> <span class="o">=</span> <span class="n">people</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"member_id"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">members</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">members</span><span class="p">[</span><span class="s2">"member_id"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">)</span>
 </code></pre>
-<p><a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn 데이터 누수 가이드</a></p>
+<ul>
+<li><code>subset=&quot;member_id&quot;</code>는 중복을 판단할 때 ID 열을 기준으로 보라는 뜻이에요. 기준을 생략하면 전체 열의 값이 같은 행을 찾습니다.</li>
+<li><code>keep=&quot;first&quot;</code>는 같은 ID가 여러 번 나온 묶음에서 현재 행 순서의 첫 기록을 남겨요. 지문이 마지막 기록을 남기라고 하면 <code>keep=&quot;last&quot;</code>를 사용합니다.</li>
+<li><code>duplicated()</code>는 참·거짓 표시를 돌려주고, <code>drop_duplicates()</code>는 중복을 제거한 표를 돌려줘요. 위 예시는 새 표인 <code>members</code>에 담았으므로 원본 <code>people</code>로도 다시 확인할 수 있어요.</li>
+<li><code>isna().sum()</code>은 열별 빈칸 수를 세고, <code>is_unique</code>는 같은 값이 있는지 확인해요. 위 예시에는 ID가 세 종류이고, 중복을 정리한 뒤에도 가격 빈칸이 한 개 남습니다.</li>
+</ul>
+<p>빈칸을 제외하라는 지문에는 <code>members.dropna(subset=[&quot;price&quot;])</code>를 쓸 수 있어요. 특정 값으로 채우라고 하면 <code>members[&quot;price&quot;].fillna(채울_값)</code>을 사용합니다. 모델의 입력에 쓸 <strong>중앙값·평균 같은 대치 기준</strong>은 데이터를 나눈 다음 학습 세트에서만 계산해요. <code>0</code>은 기록된 숫자이고, 빈칸 표시인 <code>NaN</code>과 뜻이 달라요. <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html">Pandas 중복 제거 문서</a></p>
+<blockquote class="convention">
+<p><strong>약속 · Pandas의 삭제 기본값</strong> — <code>drop_duplicates()</code>는 기본적으로 전체 열이 같은지 보고 첫 행을 남겨요. ‘ID 기준’이라면 <code>subset</code>을, ‘마지막 기록 유지’라면 <code>keep=&quot;last&quot;</code>를 명시하세요. <code>dropna()</code>는 기본적으로 한 칸이라도 비어 있는 행을 빼요. 특정 열의 빈칸만 기준으로 삼으려면 <code>subset=[&quot;열 이름&quot;]</code>을 넣어요. <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html">Pandas dropna 문서</a></p>
+</blockquote>
+<h3>자료형과 새 열 만들기</h3>
+<p>CSV에 <code>&quot;120&quot;</code>처럼 문자가 섞여 들어오면 <code>pd.to_numeric()</code>으로 숫자로 바꿀 수 있어요. 아래 예제의 <code>errors=&quot;coerce&quot;</code>는 <code>&quot;미입력&quot;</code>처럼 바꿀 수 없는 값을 결측으로 표시합니다. 변환 전후로 결측치가 늘었는지 확인하세요. 두 열의 차이처럼 기존 열에서 계산해 만든 열은 <strong>파생변수</strong>라고 해요.</p>
+<pre><code class="language-python"><span class="n">records</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"current"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"120"</span><span class="p">,</span> <span class="s2">"미입력"</span><span class="p">],</span> <span class="s2">"previous"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">90</span><span class="p">]})</span>
+<span class="n">records</span><span class="p">[</span><span class="s2">"current"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">records</span><span class="p">[</span><span class="s2">"current"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+<span class="n">records</span><span class="p">[</span><span class="s2">"change"</span><span class="p">]</span> <span class="o">=</span> <span class="n">records</span><span class="p">[</span><span class="s2">"current"</span><span class="p">]</span> <span class="o">-</span> <span class="n">records</span><span class="p">[</span><span class="s2">"previous"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">records</span><span class="p">)</span>
+</code></pre>
+<blockquote class="convention">
+<p><strong>약속 · 숫자 변환에 실패하면</strong> — <code>pd.to_numeric()</code>의 기본인 <code>errors=&quot;raise&quot;</code>는 변환할 수 없는 값에서 오류를 내요. <code>errors=&quot;coerce&quot;</code>는 그 자리를 결측값으로 바꿔요. ‘변환할 수 없는 값을 결측으로 처리’라는 지문에서 쓰고, 변환 후 결측 수도 다시 확인하세요. <a href="https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html">Pandas to_numeric 문서</a></p>
+</blockquote>
+<h2>3. IQR로 이상치 후보 찾아내기</h2>
+<p>3일차 박스플롯에서 <strong>상자 아래가 Q1(25% 지점)</strong>, **상자 위가 Q3(75% 지점)**이었어요. 두 값의 차이인 <code>IQR = Q3 - Q1</code>은 가운데 절반이 얼마나 퍼졌는지 나타냅니다.</p>
+<blockquote class="convention">
+<p><strong>약속 · 1.5는 널리 쓰는 관례예요</strong> — 상자 바로 밖에는 흔한 값도 있어서, Tukey 방식은 <strong>상자 길이의 한 배 반만큼</strong> 양쪽에 여유를 둬요. <code>1.5</code>는 이 방식이 널리 사용하는 배수예요. 작은 배수는 범위를 좁혀 후보를 늘리고, 큰 배수는 범위를 넓혀 후보를 줄일 수 있어요. 이 교재에서는 일반적인 IQR 기준으로 <code>1.5</code>를 쓰고, 지문이 <code>3 × IQR</code>처럼 배수를 정하면 그 숫자를 써요. <a href="https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/boxplot.htm">NIST 박스플롯 기준</a></p>
+<p>예를 들어 Q1이 12, Q3가 16이면 IQR은 4예요. 배수가 <code>1</code>일 때 위 경계는 20, <code>1.5</code>일 때 22, <code>3</code>일 때 28이에요. 같은 <code>21</code>도 첫 기준에서는 밖이고 나머지 두 기준에서는 안쪽이에요.</p>
+</blockquote>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>계산</th>
+<th>예시 <code>10, 12, 14, 16, 100</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Q1</code>과 <code>Q3</code></td>
+<td><code>12</code>, <code>16</code></td>
+</tr>
+<tr>
+<td><code>IQR = Q3 - Q1</code></td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td>아래 경계 <code>Q1 - 1.5 × IQR</code></td>
+<td><code>6</code></td>
+</tr>
+<tr>
+<td>위 경계 <code>Q3 + 1.5 × IQR</code></td>
+<td><code>22</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>이 기준에서 <strong>6보다 작거나 22보다 큰 값</strong>을 경계 바깥이라고 해요. 따라서 <code>100</code>이 이상치 후보예요. 경계와 <strong>같은 값</strong>까지 넣을지는 지문을 확인하세요. 보통 ‘경계 바깥’은 <code>&lt;</code>와 <code>&gt;</code>를 씁니다.</p>
+<blockquote class="convention">
+<p><strong>약속 · 분위수 입력과 경계 포함</strong> — Pandas에 25%는 소수로 바꿔 <code>0.25</code>로 넘겨요. 지점이 두 데이터 값 사이에 오면 <code>quantile()</code>의 기본인 선형 보간이 사이 값을 계산해요. 예를 들어 <code>[10, 20]</code>의 25% 지점은 <code>12.5</code>예요. ‘경계 바깥’은 <code>&lt;</code>·<code>&gt;</code>, ‘경계 포함’은 <code>&lt;=</code>·<code>&gt;=</code>예요. 비교할 때는 반올림 전 경계값을 사용하고, 표시할 때만 자리수를 조절하세요. <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.quantile.html">Pandas 분위수 문서</a></p>
+</blockquote>
+<pre><code class="language-python"><span class="n">scores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>
+<span class="n">q1</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">q3</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.75</span><span class="p">)</span>
+<span class="n">spread</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+<span class="n">lower</span> <span class="o">=</span> <span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">spread</span>
+<span class="n">upper</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">spread</span>
+
+<span class="n">outside</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="p">((</span><span class="n">scores</span> <span class="o">&lt;</span> <span class="n">lower</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">scores</span> <span class="o">&gt;</span> <span class="n">upper</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">outside</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>  <span class="c1"># [100.0]</span>
+</code></pre>
+<p><code>quantile()</code>은 비어 있는 값을 제외해 지점을 계산해요. <code>|</code>는 아래 경계보다 작거나 위 경계보다 큰 <strong>두 조건 중 하나</strong>를 만족하는 위치를 찾습니다. 이상치 후보를 구하는 코드는 원본을 바꾸지 않아요. 실제로 큰 값이 정당한 기록일 수도 있으므로 삭제 여부는 문제 지시나 분석 기준으로 정합니다. <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.quantile.html">Pandas 분위수 문서</a></p>
+<h2>4. X와 y, 학습 세트와 평가 세트</h2>
+<ul>
+<li><strong><code>X</code>는 모델에 줄 입력 표</strong>예요. 예를 들어 주문 횟수와 회원 유형을 보고 다음 행동을 예측한다면, 주문 횟수와 회원 유형이 <code>X</code>에 들어갑니다.</li>
+<li><strong><code>y</code>는 맞히고 싶은 정답</strong>이에요. ‘다음 달에 다시 주문했는가’를 맞히면 그 여부가 <code>y</code>예요. <code>X = data[[&quot;주문횟수&quot;, &quot;회원유형&quot;]]</code>처럼 여러 입력 열을 표로 꺼내고, <code>y = data[&quot;재주문&quot;]</code>처럼 정답 열 하나를 Series로 꺼내는 경우가 많아요.</li>
+<li><strong>학습 세트</strong>는 모델과 전처리가 기준을 배우는 연습용 자료예요. <strong>평가 세트</strong>는 그 기준을 처음 보는 자료에 적용해 얼마나 잘하는지 확인하는 자료예요.</li>
+</ul>
+<pre><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">orders</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"visits"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">]})</span>
+<span class="n">returned</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">learn_x</span><span class="p">,</span> <span class="n">check_x</span><span class="p">,</span> <span class="n">learn_y</span><span class="p">,</span> <span class="n">check_y</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">orders</span><span class="p">,</span> <span class="n">returned</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">returned</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">learn_x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">check_x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">check_y</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>  <span class="c1"># 두 종류가 한 행씩</span>
+</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>옵션</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_size=0.25</code></td>
+<td>전체 중 25%를 평가용으로 떼어요.</td>
+</tr>
+<tr>
+<td><code>random_state=7</code></td>
+<td>같은 데이터와 조건에서 분할을 재현할 수 있도록 시드를 고정해요. 시험에서는 지정 숫자를 사용해요.</td>
+</tr>
+<tr>
+<td><code>stratify=returned</code></td>
+<td>0과 1 같은 클래스의 비율이 학습·평가에 비슷하게 들어가도록 나눠요.</td>
+</tr>
+<tr>
+<td>반환 순서</td>
+<td>입력 학습, 입력 평가, 정답 학습, 정답 평가예요. <code>X</code>와 <code>y</code>를 함께 전달하면 같은 행끼리 맞춰서 나뉩니다.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="convention">
+<p><strong>약속 · 25%와 42는 역할이 달라요</strong> — scikit-learn은 학습·평가 크기를 둘 다 생략하면 평가에 25%를 배정해요. 교재에서 쓰는 <code>42</code>나 위 예시의 <code>7</code>은 분할을 다시 재현하기 위해 선택한 시드예요. 지문에 비율과 시드가 적혀 있으면 그대로 넣으세요. <code>stratify</code>의 기본값은 <code>None</code>이라 계층 분할을 요구하면 정답 열을 <code>stratify=y</code>로 직접 전달해야 해요. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html">scikit-learn 데이터 분할 문서</a></p>
+</blockquote>
+<h2>5. 먼저 배우고, 같은 규칙으로 바꾸기</h2>
+<p>시험에 비유하면 <strong>연습 문제로 풀이 규칙을 정하고, 실제 시험 문제에는 이미 정한 풀이를 적용</strong>하는 것과 같아요. 평가 데이터의 중앙값이나 범주를 먼저 참고해 기준을 정하면, 평가에 쓸 정보를 미리 들여다보는 <strong>데이터 누수</strong>가 됩니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>의미</th>
+<th>적용할 대상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fit(...)</code></td>
+<td>중앙값이나 어떤 범주가 있는지 기억해요.</td>
+<td>학습</td>
+</tr>
+<tr>
+<td><code>transform(...)</code></td>
+<td>기억한 기준으로 값을 바꿔요.</td>
+<td>학습 또는 평가</td>
+</tr>
+<tr>
+<td><code>fit_transform(...)</code></td>
+<td>기준을 배우고 그 자료를 바로 바꿔요.</td>
+<td>학습</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="convention">
+<p><strong>약속 · 모델 평가에서 지킬 순서</strong> — 전체 데이터를 먼저 나눈 뒤, 중앙값·범주·평균처럼 데이터에서 정하는 기준은 학습 세트에서만 <code>fit</code>해요. 학습 세트는 <code>fit_transform()</code>으로 한 번에 처리할 수 있고, 평가 세트에는 같은 변환기의 <code>transform()</code>만 사용해요. <a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn 데이터 누수 안내</a></p>
+</blockquote>
+<h3>숫자 빈칸은 대치, 순서 없는 범주는 원-핫</h3>
+<ul>
+<li><strong>대치</strong>는 빈칸을 다른 값으로 채우는 거예요. <code>SimpleImputer(strategy=&quot;median&quot;)</code>은 학습 자료에서 각 수치형 열의 중앙값을 구해 기억해요. 학습 값이 <code>10, 20, 빈칸</code>이라면 평가 자료에 <code>100</code>이 들어 있어도 빈칸을 채우는 기준은 <code>15</code>입니다.</li>
+<li><strong>원-핫 인코딩</strong>은 범주 하나마다 열을 만들고, 해당하면 <code>1</code>, 해당하지 않으면 <code>0</code>을 넣어요. 학습에서 <code>A</code>와 <code>B</code>를 봤다면 두 열을 만들고, <code>B</code>는 <code>[0, 1]</code>이에요. <code>handle_unknown=&quot;ignore&quot;</code>를 쓰면 평가 중 처음 보는 <code>C</code>는 학습 때 만든 열에서 모두 0이 돼요. <code>sparse_output=False</code>를 쓰면 결과가 일반 배열로 나와요.</li>
+<li><strong>표준화</strong>는 값의 단위를 맞추는 또 다른 변환이에요. 예를 들어 <code>StandardScaler</code>는 열마다 학습 평균을 빼고 학습 표준편차로 나눠요. 지문에서 요구할 때 다른 전처리와 함께 적용합니다.</li>
+</ul>
+<blockquote class="convention">
+<p><strong>약속 · 생략하면 달라지는 대치·인코딩 옵션</strong> — <code>SimpleImputer()</code>의 기본값은 평균(<code>strategy=&quot;mean&quot;</code>)이에요. ‘중앙값 대치’라면 <code>strategy=&quot;median&quot;</code>을 적어야 해요. <code>OneHotEncoder()</code>는 기본적으로 새 범주에서 오류를 내고(<code>handle_unknown=&quot;error&quot;</code>), 0이 많은 결과를 압축한 희소 형식을 돌려줘요(<code>sparse_output=True</code>). 새 범주를 허용하거나 일반 배열이 필요하면 각각 <code>handle_unknown=&quot;ignore&quot;</code>, <code>sparse_output=False</code>를 적어요. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.impute.SimpleImputer.html">SimpleImputer 문서</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">OneHotEncoder 문서</a></p>
+</blockquote>
+<h3>열마다 다른 작업을 적용하기</h3>
+<p><code>ColumnTransformer</code>는 <strong>어떤 열에 어떤 도구를 쓸지 적는 작업 목록</strong>이에요. 각 항목을 <code>(작업 이름, 변환기, 대상 열 목록)</code> 순서로 씁니다. 아래 예시에서는 <code>score</code> 열에 대치, <code>team</code> 열에 원-핫 인코딩을 적용해요.</p>
+<pre><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span>
+
+<span class="n">demo_train</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"score"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="s2">"team"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">]})</span>
+<span class="n">demo_test</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"score"</span><span class="p">:</span> <span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span> <span class="s2">"team"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">]})</span>
+<span class="n">recipe</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"numbers"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="p">[</span><span class="s2">"score"</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s2">"names"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">sparse_output</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="p">[</span><span class="s2">"team"</span><span class="p">]),</span>
+<span class="p">])</span>
+
+<span class="n">train_array</span> <span class="o">=</span> <span class="n">recipe</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">demo_train</span><span class="p">)</span>
+<span class="n">test_array</span> <span class="o">=</span> <span class="n">recipe</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">demo_test</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">recipe</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">test_array</span><span class="p">)</span>
+</code></pre>
+<p>출력 열은 숫자 하나, 원-핫 두 개로 <strong>3열</strong>이에요. 평가 첫 행은 <code>[15, 0, 0]</code>입니다. 빈칸은 학습 중앙값 15로 채우고, 새 범주 C에는 학습에서 배운 A·B 어느 열에도 1을 주지 않아요. <code>get_feature_names_out()</code>으로 변환된 열의 이름과 순서를 확인할 수 있어요. <a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn 데이터 누수 안내</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">OneHotEncoder 문서</a></p>
+<h2>시험 지시문을 실행 순서로 바꾸기</h2>
+<p><strong>기록 점검 → X와 y 선택 → 학습·평가 분할 → 학습에서만 fit → 두 세트에 같은 변환 → 행·열 수와 결측 확인.</strong> 이상치 후보를 찾는 탐색 문제와 모델에 적용할 변환 규칙을 학습하는 문제를 지문의 목적에 맞게 처리하세요.</p>
 </div>
 <nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../03-eda-visualization/concept.html">이전 챕터</a> · <a href="../05-machine-learning/concept.html">다음 챕터</a></nav>
     </main>

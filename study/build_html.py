@@ -118,6 +118,8 @@ def render():
 <nav class="lesson-footer" aria-label="챕터 이동">{nav}</nav>'''
         body = body.replace("<table>", '<div class="table-scroll" tabindex="0"><table>')
         body = body.replace("</table>", "</table></div>")
+        body = body.replace('<blockquote>\n<p><strong>약속 · ',
+                            '<blockquote class="convention">\n<p><strong>약속 · ')
         page = f'''<!doctype html>
 <html lang="ko">
 <head>

@@ -56,6 +56,19 @@ ol, ul { padding-inline-start: 1.35rem; }
 .lesson-tabs .review-link { margin-left: auto; color: var(--accent); font-weight: 700; }
 .lesson-content { padding-bottom: 1.8rem; }
 .lesson-content img { display: block; max-width: 100%; height: auto; border-radius: 9px; }
+.lesson-content .convention {
+  margin: 1.2rem 0;
+  padding: .8rem 1.05rem;
+  border: 1px solid #efce87;
+  border-left: 4px solid #ad6517;
+  border-radius: 8px;
+  background: #fff6df;
+  color: #4e351b;
+}
+.convention p { margin: 0; }
+.convention p + p { margin-top: .55rem; }
+.convention strong, .convention a { color: #7b3905; }
+.convention :not(pre) > code { background: #f9e8bf; color: #643507; }
 .lesson-content > h2:first-child { margin-top: 1.45rem; }
 .lesson-footer { display: flex; flex-wrap: wrap; gap: .45rem .7rem; padding-block: 1.1rem; border-top: 1px solid var(--line); font-size: .87rem; }
 #day-01-review { margin-top: 2.7rem; padding-top: 1.5rem; border-top: 3px solid var(--accent); }

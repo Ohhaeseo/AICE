@@ -46,7 +46,7 @@
 <h2>문제</h2>
 <ol>
 <li><code>customer_id</code> 중복 행을 제거해 <code>clean</code>을 만들고 남은 결측치 수를 열별로 확인하세요.</li>
-<li><code>usage_gb</code>의 Q1, Q3와 두 IQR 경계를 계산하세요. 경계 바깥 행을 <code>outliers</code>에 저장하고 원본 표는 그대로 두세요.</li>
+<li>원본 <code>df</code>에서 <code>usage_gb</code>의 Q1, Q3와 두 IQR 경계를 계산하세요. 경계 바깥 행을 <code>outliers</code>에 저장하고 원본 표는 그대로 두세요.</li>
 <li>중복 제거 데이터에서 <code>monthly_fee</code>, <code>usage_gb</code>, <code>region</code>을 입력으로, <code>churn</code>을 타깃으로 선택하세요. <code>random_state=42</code>, 평가 비율 25%, 계층 표본추출로 분할하세요.</li>
 <li>수치형 입력은 중앙값으로, 지역은 원-핫 인코딩으로 변환하세요. 학습과 평가 결과를 각각 <code>train_ready</code>, <code>test_ready</code>에 저장하고 열 수를 비교하세요.</li>
 </ol>
@@ -56,6 +56,276 @@
 <li>학습 180행, 평가 60행입니다. 두 변환 결과는 열 수가 같습니다.</li>
 <li>수치형 두 열의 변환 결과에 결측치가 없습니다. 평가 세트에서 <code>fit</code>이나 <code>fit_transform</code>을 호출하지 않습니다.</li>
 </ul>
+<h2>문제 풀이와 코드 리뷰</h2>
+<p>시작 코드를 실행하고, 문제별 코드를 위에서부터 각각 새 셀에 실행하세요. <strong>2번은 원본 <code>df</code>를 사용하고, 3번은 1번에서 만든 <code>clean</code>을 사용해요.</strong> 4번은 3번의 분할 결과를 이어받습니다.</p>
+<h3>1번 · 고객 ID 중복 제거와 열별 결측 수</h3>
+<pre><code class="language-python"><span class="n">clean</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"customer_id"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
+<span class="n">missing_counts</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"고객 수:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">clean</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"고객 ID가 고유한가?:"</span><span class="p">,</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"customer_id"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">missing_counts</span><span class="p">)</span>
+</code></pre>
+<h4>한 줄씩 읽기</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clean = df.drop_duplicates(...)</code></td>
+<td><code>subset=&quot;customer_id&quot;</code>는 같은 ID를 중복으로 보라는 뜻이고, <code>keep=&quot;first&quot;</code>는 그중 첫 행을 남겨요. 결과는 새 표 <code>clean</code>에 담아요.</td>
+</tr>
+<tr>
+<td><code>missing_counts = clean.isna().sum()</code></td>
+<td><code>isna()</code>가 빈칸에 <code>True</code>를 표시하고, <code>sum()</code>이 <strong>열별로</strong> 그 개수를 세어요.</td>
+</tr>
+<tr>
+<td><code>print(&quot;고객 수:&quot;, len(clean))</code></td>
+<td><code>len(clean)</code>은 중복 제거 후 남은 행 수예요.</td>
+</tr>
+<tr>
+<td><code>print(..., clean[&quot;customer_id&quot;].is_unique)</code></td>
+<td><code>is_unique</code>는 ID를 하나씩 비교해 모두 다르면 <code>True</code>를 돌려줘요.</td>
+</tr>
+<tr>
+<td><code>print(missing_counts)</code></td>
+<td>열의 이름과 각 열에 남은 빈칸 수를 화면에서 확인해요.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>결과:</strong> 원본 244행에서 중복 4행을 제거해 <strong>240행</strong>이 남고, 고객 ID의 고유성은 <code>True</code>예요. 결측은 <code>monthly_fee</code> <strong>13개</strong>, <code>usage_gb</code> <strong>11개</strong>이며 다른 열은 모두 0개입니다.</p>
+<h3>2번 · IQR로 경계 밖의 사용량 찾기</h3>
+<pre><code class="language-python"><span class="n">usage</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"usage_gb"</span><span class="p">]</span>
+<span class="n">q1</span> <span class="o">=</span> <span class="n">usage</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.25</span><span class="p">)</span>
+<span class="n">q3</span> <span class="o">=</span> <span class="n">usage</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.75</span><span class="p">)</span>
+<span class="n">iqr</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+
+<span class="n">lower_bound</span> <span class="o">=</span> <span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span>
+<span class="n">upper_bound</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span>
+
+<span class="n">is_outlier</span> <span class="o">=</span> <span class="n">usage</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="p">((</span><span class="n">usage</span> <span class="o">&lt;</span> <span class="n">lower_bound</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">usage</span> <span class="o">&gt;</span> <span class="n">upper_bound</span><span class="p">))</span>
+<span class="n">outliers</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">is_outlier</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Q1: </span><span class="si">{</span><span class="n">q1</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, Q3: </span><span class="si">{</span><span class="n">q3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, IQR: </span><span class="si">{</span><span class="n">iqr</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"아래 경계: </span><span class="si">{</span><span class="n">lower_bound</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, 위 경계: </span><span class="si">{</span><span class="n">upper_bound</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"이상치 후보 수:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">outliers</span><span class="p">))</span>
+</code></pre>
+<h4>한 줄씩 읽기</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>usage = df[&quot;usage_gb&quot;]</code></td>
+<td>원본 표에서 사용량 한 열을 꺼내 짧은 이름으로 저장해요.</td>
+</tr>
+<tr>
+<td><code>q1 = usage.quantile(0.25)</code></td>
+<td>기록된 값 중 25% 지점이에요. 박스플롯에서 상자의 아래쪽이에요.</td>
+</tr>
+<tr>
+<td><code>q3 = usage.quantile(0.75)</code></td>
+<td>기록된 값 중 75% 지점이에요. 박스플롯에서 상자의 위쪽이에요.</td>
+</tr>
+<tr>
+<td><code>iqr = q3 - q1</code></td>
+<td>상자가 얼마나 긴지 구해요.</td>
+</tr>
+<tr>
+<td><code>lower_bound = q1 - 1.5 * iqr</code></td>
+<td>Q1에서 상자 길이의 한 배 반만큼 아래로 가요.</td>
+</tr>
+<tr>
+<td><code>upper_bound = q3 + 1.5 * iqr</code></td>
+<td>Q3에서 같은 거리만큼 위로 가요. 이 교재의 IQR 관례 배수는 <code>1.5</code>예요.</td>
+</tr>
+<tr>
+<td><code>is_outlier = usage.notna() &amp; (...)</code></td>
+<td><code>notna()</code>는 사용량이 기록됐는지 확인해요. 괄호 안의 <code>|</code>는 <strong>아래 경계보다 작거나 위 경계보다 큰지</strong> 확인해요. <code>&amp;</code>로 두 검사를 모두 통과한 행만 표시합니다.</td>
+</tr>
+<tr>
+<td><code>outliers = df.loc[is_outlier].copy()</code></td>
+<td>표시가 참인 고객의 전체 열을 별도 표에 복사해요. 원본 행은 그대로 유지돼요.</td>
+</tr>
+<tr>
+<td>마지막 <code>print(...)</code> 세 줄</td>
+<td>첫 줄은 Q1·Q3·IQR, 둘째 줄은 두 경계, 셋째 줄은 후보 행 수를 보여줘요. <code>:.2f</code>와 <code>:.3f</code>는 출력 자릿수예요.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>결과:</strong> Q1은 <strong>23.10</strong>, Q3는 <strong>45.27</strong>, IQR은 <strong>22.17</strong>이에요. 경계는 아래 <strong>−10.155GB</strong>, 위 <strong>78.525GB</strong>이며, 경계 바깥에는 <strong>3행</strong>이 있어요.</p>
+<h3>3번 · 입력과 정답을 나누고 학습·평가 세트 만들기</h3>
+<pre><code class="language-python"><span class="n">X</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[[</span><span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"churn"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">y</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">X_train</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">X_test</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"학습 타깃 수:"</span><span class="p">,</span> <span class="n">y_train</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"평가 타깃 수:"</span><span class="p">,</span> <span class="n">y_test</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+</code></pre>
+<h4>입력과 정답을 만드는 두 줄</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X = clean[[&quot;monthly_fee&quot;, &quot;usage_gb&quot;, &quot;region&quot;]]</code></td>
+<td>모델이 참고할 <strong>단서 세 가지</strong>를 240행 × 3열의 표에 담아요. 대괄호 안에 열 이름 <strong>목록</strong>을 넣어 세 열을 한꺼번에 골라요.</td>
+</tr>
+<tr>
+<td><code>y = clean[&quot;churn&quot;]</code></td>
+<td>모델이 맞힐 <strong>정답 하나</strong>를 Series에 담아요. 이 데이터에서 <code>0</code>은 유지, <code>1</code>은 이탈이에요. <code>X</code>와 <code>y</code>의 같은 위치는 같은 고객을 가리켜요.</td>
+</tr>
+</tbody>
+</table></div>
+<p>예를 들어 단서가 <strong>월 요금 30, 사용량 20GB, West</strong>이고 정답이 <strong>1</strong>이라면, ‘이런 정보를 가진 고객이 이탈했다’는 기록 한 건이에요.</p>
+<h4>분할 함수의 각 줄</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train_test_split(X, y, ...)</code></td>
+<td><code>X</code>와 <code>y</code>를 함께 넣어요. 한 고객의 단서가 평가로 가면 정답도 함께 평가로 가요.</td>
+</tr>
+<tr>
+<td><code>test_size=0.25</code></td>
+<td>전체의 25%인 <strong>60명</strong>을 평가용으로 떼고 나머지 <strong>180명</strong>은 학습에 써요.</td>
+</tr>
+<tr>
+<td><code>random_state=42</code></td>
+<td>같은 데이터와 조건으로 다시 실행하면 같은 분할을 얻도록 시드를 고정해요. 여기서는 지문이 지정한 값이 <code>42</code>예요.</td>
+</tr>
+<tr>
+<td><code>stratify=y</code></td>
+<td><code>y</code>를 기준으로 0과 1을 층처럼 나눠 뽑아요. 두 세트에 이탈 비율이 비슷하게 들어가도록 해요.</td>
+</tr>
+<tr>
+<td><code>X_train, X_test, y_train, y_test = ...</code></td>
+<td>반환 순서는 <strong>입력 학습 → 입력 평가 → 정답 학습 → 정답 평가</strong>예요. 왼쪽의 변수 네 개가 그 순서대로 자료를 받아요.</td>
+</tr>
+</tbody>
+</table></div>
+<h4>출력 세 줄로 확인하기</h4>
+<ol>
+<li><code>print(X_train.shape, X_test.shape)</code>의 <code>(180, 3) (60, 3)</code>은 고객 수만 나뉘고 입력 열 3개는 양쪽에 있다는 뜻이에요.</li>
+<li><code>y_train.value_counts().to_dict()</code>는 학습 정답을 세어 <code>{0: 133, 1: 47}</code>로 보여줘요. <code>value_counts()</code>가 세고, <code>to_dict()</code>는 결과를 <code>{값: 개수}</code> 형식으로 담아요.</li>
+<li><code>y_test.value_counts().to_dict()</code>는 평가에서도 같은 방식으로 <code>{0: 45, 1: 15}</code>를 보여줘요.</li>
+</ol>
+<p><strong>결과:</strong> 입력은 학습 <strong>180행 × 3열</strong>, 평가 <strong>60행 × 3열</strong>이에요. 이탈(1)은 학습에 <strong>47행</strong>, 평가에 <strong>15행</strong> 있어 두 세트 모두 약 25%입니다.</p>
+<h3>4번 · 수치형 중앙값 대치와 지역 원-핫 인코딩</h3>
+<pre><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
+
+<span class="n">prep</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"numbers"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="p">[</span><span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s2">"regions"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">sparse_output</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="p">[</span><span class="s2">"region"</span><span class="p">]),</span>
+<span class="p">])</span>
+
+<span class="n">train_ready</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+<span class="n">test_ready</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"학습:"</span><span class="p">,</span> <span class="n">train_ready</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"평가:"</span><span class="p">,</span> <span class="n">test_ready</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"변환된 열:"</span><span class="p">,</span> <span class="n">prep</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"변환 뒤 결측:"</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">train_ready</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">test_ready</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre>
+<h4>어떤 열에 무엇을 할지 정하기</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>from sklearn.compose import ColumnTransformer</code></td>
+<td>숫자 열과 지역 열에 다른 도구를 적용할 수 있게 <code>ColumnTransformer</code>를 가져와요.</td>
+</tr>
+<tr>
+<td><code>prep = ColumnTransformer([...])</code></td>
+<td>전처리 <strong>작업 목록</strong>을 <code>prep</code>에 담아요. 각 항목은 <strong>작업 이름 → 도구 → 적용할 열 목록</strong> 순서예요.</td>
+</tr>
+<tr>
+<td><code>(&quot;numbers&quot;, SimpleImputer(strategy=&quot;median&quot;), ...)</code></td>
+<td>월 요금과 사용량의 빈칸을 <strong>각 열의 학습 중앙값</strong>으로 채우도록 정해요. 학습용 사용량이 <code>10, 20, 빈칸</code>이면 그 열을 채울 값은 <code>15</code>예요.</td>
+</tr>
+<tr>
+<td><code>(&quot;regions&quot;, OneHotEncoder(...), [&quot;region&quot;])</code></td>
+<td>지역마다 0 또는 1이 들어갈 열을 만들어요. 지역 열 순서가 East, North, South, West이면 South 고객의 지역 부분은 <code>[0, 0, 1, 0]</code>이에요.</td>
+</tr>
+<tr>
+<td><code>handle_unknown=&quot;ignore&quot;</code></td>
+<td>평가 중 학습에서 보지 못한 지역을 만나면, 배워 둔 지역 열을 유지하고 해당 행에는 지역 열 전부에 0을 넣어요.</td>
+</tr>
+<tr>
+<td><code>sparse_output=False</code></td>
+<td>원-핫 결과를 0도 실제 칸에 담긴 일반 숫자 배열로 받는 옵션이에요.</td>
+</tr>
+</tbody>
+</table></div>
+<h4>기준을 배우는 줄과 이미 배운 기준을 쓰는 줄</h4>
+<ul>
+<li><strong><code>train_ready = prep.fit_transform(X_train)</code></strong> — <code>fit</code> 단계에서 학습용 월 요금·사용량의 중앙값과 지역 목록을 기억해요. 이어 <code>transform</code> 단계로 학습 데이터를 숫자 배열로 바꿔요.</li>
+<li><strong><code>test_ready = prep.transform(X_test)</code></strong> — 평가 입력에는 똑같은 도구와 열 순서를 그대로 사용해요. 학습에서 사용량 빈칸을 <code>15</code>로 채우기로 했으면 평가의 사용량 빈칸도 <code>15</code>예요. 평가 데이터로 중앙값을 정하면 평가 정보를 미리 쓰는 데이터 누수가 생깁니다.</li>
+</ul>
+<p>전처리에는 문제의 단서인 <code>X_train</code>과 <code>X_test</code>를 전달해요. <code>y_train</code>과 <code>y_test</code>는 이후에 이탈 여부를 담은 정답으로 사용합니다.</p>
+<h4>출력 네 줄로 확인하기</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>읽는 법</th>
+<th>확인될 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>print(&quot;학습:&quot;, train_ready.shape)</code></td>
+<td>변환한 학습 배열의 행 수와 열 수를 봐요.</td>
+<td><code>(180, 6)</code></td>
+</tr>
+<tr>
+<td><code>print(&quot;평가:&quot;, test_ready.shape)</code></td>
+<td>평가 배열도 학습 배열과 열 수가 같은지 확인해요.</td>
+<td><code>(60, 6)</code></td>
+</tr>
+<tr>
+<td><code>print(&quot;변환된 열:&quot;, prep.get_feature_names_out())</code></td>
+<td>숫자 배열의 각 열이 어떤 작업에서 나왔는지 이름으로 확인해요.</td>
+<td><code>numbers__monthly_fee</code>, <code>numbers__usage_gb</code>, <code>regions__region_East</code> 등</td>
+</tr>
+<tr>
+<td><code>print(&quot;변환 뒤 결측:&quot;, ...)</code></td>
+<td><code>pd.isna(...)</code>로 두 배열의 빈칸을 표시하고, 각 <code>.sum()</code>으로 전체 빈칸 수를 세어요.</td>
+<td><code>0 0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>결과:</strong> 학습 <strong>(180, 6)</strong>, 평가 **(60, 6)**이에요. 수치형 2열과 학습에서 발견한 지역 4종의 원-핫 4열을 합쳐 6열입니다. 두 배열의 결측치는 <strong>0개</strong>예요.</p>
 </div>
 <nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="concept.html">개념 보기</a> · <a href="../03-eda-visualization/practice.html">이전 챕터</a> · <a href="../05-machine-learning/practice.html">다음 챕터</a></nav>
     </main>
