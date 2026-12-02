@@ -35,53 +35,240 @@
     <a href="practice.html">실습</a>
   </nav>
 </header>
-<div class="lesson-content"><h2>질문에 맞는 통계와 그래프</h2>
-<p>수치형 열은 크기와 분포를, 범주형 열은 빈도를 먼저 확인합니다. 같은 평균을 가진 두 집단도 분포와 결측치 수는 다를 수 있습니다.</p>
+<div class="lesson-content"><h2>1. 데이터 탐색은 어떤 일인가요?</h2>
+<p>데이터를 받으면 먼저 <strong>무슨 값이 있고, 얼마나 비어 있고, 값들이 어떻게 퍼져 있는지</strong> 확인해요. 이를 **탐색적 데이터 분석(EDA)**이라고 해요.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>질문</th>
-<th>도구</th>
-<th>해석</th>
+<th>먼저 할 질문</th>
+<th>쓰는 도구</th>
+<th>화면에서 볼 것</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>사용량은 어느 구간에 많은가?</td>
-<td><code>histplot</code></td>
-<td>구간별 빈도</td>
+<td>표가 얼마나 크지?</td>
+<td><code>df.shape</code></td>
+<td>행 수, 열 수</td>
 </tr>
 <tr>
-<td>어느 요금제가 많은가?</td>
-<td><code>countplot</code></td>
-<td>범주별 행 수</td>
+<td>열의 이름과 자료형은?</td>
+<td><code>df.info()</code></td>
+<td>문자열이나 수치처럼 각 열에 담긴 값의 종류</td>
 </tr>
 <tr>
-<td>지역에 따라 사용량 분포가 다른가?</td>
-<td><code>boxplot</code></td>
-<td>중앙값, 사분위 범위, 극단값</td>
+<td>어느 열에 빈칸이 있지?</td>
+<td><code>df.isna().sum()</code></td>
+<td>열마다 값이 비어 있는 개수</td>
 </tr>
 <tr>
-<td>두 수치가 함께 움직이는가?</td>
-<td><code>scatterplot</code>, <code>corr</code></td>
-<td>선형 관계 정도와 점의 분포</td>
+<td>숫자는 보통 얼마이고 얼마나 퍼져 있지?</td>
+<td><code>describe()</code></td>
+<td>평균, 중앙값, 표준편차, 사분위수</td>
+</tr>
+<tr>
+<td>종류별로 몇 개씩 있지?</td>
+<td><code>value_counts()</code></td>
+<td>각 범주가 등장한 횟수</td>
 </tr>
 </tbody>
 </table></div>
-<h2>실행 예제</h2>
+<p>예를 들어 <strong>독서 시간(분)은 수치형</strong>, <strong>반 이름은 범주형</strong>이에요. 학번처럼 숫자로 적혀도 식별에 쓰는 열은 평균을 내거나 상관관계를 계산해도 의미가 없어요. 그래프를 고르기 전에 숫자가 <strong>크기를 뜻하는지</strong>, <strong>이름표 역할을 하는지</strong>부터 확인하세요.</p>
+<h2>2. 숫자 한 열 읽기 · 평균, 중앙값, 결측치</h2>
+<p>독서 시간이 <code>10, 20, 30, 40, 100, 빈칸</code>인 여섯 명을 생각해봐요.</p>
+<ul>
+<li><strong>평균</strong>은 기록된 값을 다 더한 다음 기록된 개수로 나눈 값이에요. <code>(10 + 20 + 30 + 40 + 100) / 5 = 40</code>분이에요.</li>
+<li><strong>중앙값</strong>은 작은 값부터 줄을 세웠을 때 가운데 있는 값이에요. 위 예시는 <code>30</code>분이에요. 값이 짝수 개면 가운데 두 값의 평균을 구해요. <code>10, 20, 30, 40</code>에서는 <code>(20 + 30) / 2 = 25</code>분입니다.</li>
+<li><strong>결측치</strong>는 값이 기록되지 않은 칸이에요. <code>0</code>은 기록된 숫자이고, <code>NaN</code>은 비어 있는 값이에요.</li>
+</ul>
+<p><code>100</code>분이 <code>1,000</code>분으로 바뀌면 평균은 <strong>220분</strong>으로 커지지만 중앙값은 <strong>30분</strong>이에요. 유난히 크거나 작은 값이 있다면 평균과 중앙값을 같이 보면 한 숫자만 볼 때보다 분포를 이해하기 쉬워요.</p>
+<pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">minutes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"reading_minutes"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"전체 자리"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">minutes</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"기록된 자리"</span><span class="p">,</span> <span class="n">minutes</span><span class="o">.</span><span class="n">count</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"빈 자리"</span><span class="p">,</span> <span class="n">minutes</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">minutes</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre>
+<p><code>isna()</code>는 각 칸을 <code>True</code>와 <code>False</code>로 바꿔요. <code>sum()</code>은 <code>True</code>를 1로 세므로 빈칸 개수가 나옵니다. 이 예시에서는 <strong>전체 6개 = 값이 있는 5개 + 빈칸 1개</strong>예요.</p>
+<h3>describe()의 출력 읽기</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>출력</th>
+<th>읽는 법</th>
+<th>독서 시간 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>count</code></td>
+<td>값이 기록된 개수</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>mean</code></td>
+<td>평균</td>
+<td>40분</td>
+</tr>
+<tr>
+<td><code>std</code></td>
+<td>값이 평균 주변에서 얼마나 퍼져 있는지 나타내는 표준편차</td>
+<td>같은 단위에서 값이 클수록 퍼진 정도가 커요.</td>
+</tr>
+<tr>
+<td><code>min</code>, <code>max</code></td>
+<td>최솟값, 최댓값</td>
+<td>10분, 100분</td>
+</tr>
+<tr>
+<td><code>25%</code></td>
+<td>첫 번째 사분위수 Q1. 정렬한 값의 아래쪽 25% 지점</td>
+<td>20분</td>
+</tr>
+<tr>
+<td><code>50%</code></td>
+<td>두 번째 사분위수 Q2. 중앙값</td>
+<td>30분</td>
+</tr>
+<tr>
+<td><code>75%</code></td>
+<td>세 번째 사분위수 Q3. 정렬한 값의 아래쪽 75% 지점</td>
+<td>40분</td>
+</tr>
+</tbody>
+</table></div>
+<p>표준편차를 볼 때는 단위가 같은 열끼리 생각하세요. 예를 들어 <code>[29, 30, 31]</code>과 <code>[10, 30, 50]</code>은 평균이 둘 다 30이지만, 두 번째가 더 넓게 퍼져 있어요. <code>round(2)</code>는 요약 결과를 소수점 둘째 자리까지 반올림합니다. 이 코드에서 원래 측정값은 별도로 변경하지 않아요. <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html">Pandas describe 안내</a></p>
+<h2>3. 질문에 맞는 그래프 고르기</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>지문에 이런 말이 나오면</th>
+<th>사용할 그래프</th>
+<th>그래프에서 볼 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>어느 <strong>숫자 구간</strong>에 값이 몰려 있나?</td>
+<td><code>sns.histplot()</code></td>
+<td>가로축은 숫자 구간, 세로축은 기본적으로 구간에 들어간 개수</td>
+</tr>
+<tr>
+<td>어느 <strong>범주</strong>가 자주 나오나?</td>
+<td><code>sns.countplot()</code></td>
+<td>가로축은 범주, 세로축은 범주마다 등장한 행 수</td>
+</tr>
+<tr>
+<td><strong>그룹별 중심과 퍼짐</strong>이 어떻게 다르나?</td>
+<td><code>sns.boxplot()</code></td>
+<td>상자의 중앙값 선, 상자의 범위, 수염 밖 점</td>
+</tr>
+<tr>
+<td><strong>숫자 두 개</strong>가 함께 커지거나 작아지나?</td>
+<td><code>sns.scatterplot()</code></td>
+<td>한 행이 점 하나. 점들이 모인 방향과 퍼짐</td>
+</tr>
+<tr>
+<td><strong>여러 열 사이의 상관계수</strong>를 한눈에 보고 싶나?</td>
+<td><code>sns.heatmap()</code></td>
+<td>이미 계산한 표에서 색과 숫자로 비교</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>히스토그램과 개수 그래프</strong>는 둘 다 막대로 보일 수 있어요. ‘10~20분’처럼 <strong>숫자 구간</strong>을 세면 히스토그램, ‘A반·B반’처럼 <strong>이름이 있는 범주</strong>를 세면 개수 그래프예요. ‘반별 <strong>평균</strong> 독서 시간’이라면 먼저 평균을 집계해야 해요. <code>countplot()</code>은 행 수를 세는 그래프입니다. <a href="https://seaborn.pydata.org/tutorial/distributions.html">Seaborn 분포 시각화 안내</a> · <a href="https://seaborn.pydata.org/api.html">Seaborn 그래프 API</a></p>
+<h3>그래프의 부품 이해하기</h3>
+<p><code>plt.subplots()</code>에서 <code>fig</code>는 그림 전체, <code>ax</code>는 그래프를 그릴 칸 하나예요. <code>x=</code>와 <code>y=</code>는 각각 가로축과 세로축에 올릴 열 이름이고, <code>ax=ax</code>는 준비한 칸에 그리라는 뜻이에요. <code>sns.histplot()</code>이나 <code>sns.countplot()</code>이 반환하는 객체도 이 <code>Axes</code>이므로, 변수에 담아 제목이나 축 이름을 바꿀 수 있어요.</p>
+<p>다음 예제는 연습 문제와 다른 <strong>작은 독서 기록</strong>을 사용해요. 먼저 표를 만든 다음 각 그래프 셀을 하나씩 실행해보세요.</p>
 <pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
 
-<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"study/data/customers.csv"</span><span class="p">)</span>
-<span class="n">values</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"tenure"</span><span class="p">,</span> <span class="s2">"monthly_fee"</span><span class="p">,</span> <span class="s2">"usage_gb"</span><span class="p">]]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">corr</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"vlag"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Pearson correlation"</span><span class="p">)</span>
+<span class="n">reading</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"classroom"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">],</span>
+    <span class="s2">"minutes"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">35</span><span class="p">],</span>
+    <span class="s2">"pages"</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">],</span>
+<span class="p">})</span>
+</code></pre>
+<p><img src="reading-chart-guide.png" alt="작은 독서 기록으로 그린 히스토그램, 개수 그래프, 박스플롯, 산점도" /></p>
+<h3>히스토그램과 개수 그래프</h3>
+<pre><code class="language-python"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">reading</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">,</span> <span class="n">binwidth</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Reading time (min)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">class_ax</span> <span class="o">=</span> <span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">reading</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"classroom"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">class_ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Students"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre>
-<p>상관계수가 높아도 한 변수가 다른 변수를 일으킨다는 결론은 내릴 수 없습니다. 열을 골라 <code>corr()</code>를 계산하면 ID나 정답 열이 의도치 않게 들어가는 일을 줄일 수 있습니다.</p>
+<p>첫 그림의 <code>binwidth=10</code>은 시간을 <strong>10분 폭의 구간</strong>으로 나눈다는 뜻이에요. 구간을 좁히거나 넓히면 같은 데이터 모양도 달라 보일 수 있어요. 둘째 그림에서는 각 막대가 반 이름 하나를 뜻해요. ‘A반은 몇 명인가’를 읽을 때는 막대 높이를 확인합니다.</p>
+<h3>박스플롯 · 상자부터 읽기</h3>
+<pre><code class="language-python"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">reading</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"classroom"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Reading time (min)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre>
+<ol>
+<li><strong>상자 안쪽의 선</strong>이 중앙값(Q2)이에요. 수직 박스플롯에서는 어느 선이 더 위에 있는지 보면 그룹의 중앙값을 비교할 수 있어요.</li>
+<li><strong>상자 아래와 위</strong>가 각각 Q1과 Q3예요. 상자 길이인 <strong>IQR = Q3 − Q1</strong>은 가운데 50%가 퍼진 범위예요.</li>
+<li><strong>수염</strong>은 기본 설정에서 Q1 − 1.5×IQR과 Q3 + 1.5×IQR의 범위 안에서 가장 바깥쪽에 있는 실제 관측값까지 뻗어요. 수염 밖의 점은 주변과 떨어진 값이에요. 기록이 맞는지 확인하고, 값 처리 여부는 지문이나 분석 기준을 따르세요.</li>
+</ol>
+<p>이 예제에서는 A반과 B반의 중앙값을 먼저 비교하고, A반의 80분 점이 상자에서 얼마나 떨어져 있는지 확인해보세요. <a href="https://seaborn.pydata.org/generated/seaborn.boxplot.html">Seaborn boxplot 안내</a></p>
+<h2>4. 숫자 두 열 함께 보기 · 산점도와 상관계수</h2>
+<h3>산점도는 점 하나씩 보여줘요</h3>
+<pre><code class="language-python"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">scatterplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">reading</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"pages"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Reading time (min)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Pages"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre>
+<p>한 점은 학생 한 명이에요. 오른쪽으로 갈수록 독서 시간이 길고, 위로 갈수록 읽은 쪽수가 많아요. 점이 오른쪽 위로 늘어서면 <strong>두 값이 함께 커지는 경향</strong>이 있다고 읽을 수 있어요. 전체 방향을 본 뒤 혼자 멀리 떨어진 점도 확인하세요.</p>
+<h3>상관행렬은 열 쌍마다 숫자를 보여줘요</h3>
+<p><code>corr()</code>의 기본인 <strong>피어슨 상관계수</strong>는 두 숫자가 얼마나 <strong>직선에 가까운 방향으로</strong> 함께 움직이는지 <code>-1</code>부터 <code>1</code> 사이 숫자로 요약해요.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>계수</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+1</code>에 가까움</td>
+<td>한 값이 커질 때 다른 값도 커지는 직선 경향이 강해요.</td>
+</tr>
+<tr>
+<td><code>-1</code>에 가까움</td>
+<td>한 값이 커질 때 다른 값은 작아지는 직선 경향이 강해요.</td>
+</tr>
+<tr>
+<td><code>0</code>에 가까움</td>
+<td>직선 경향이 약해요. 곡선 관계가 있을 수 있으니 산점도로 살펴보세요.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python"><span class="n">corr</span> <span class="o">=</span> <span class="n">reading</span><span class="p">[[</span><span class="s2">"minutes"</span><span class="p">,</span> <span class="s2">"pages"</span><span class="p">]]</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">corr</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".3f"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"vlag"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Pearson correlation"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre>
+<ul>
+<li><code>corr()</code>가 숫자를 <strong>계산</strong>하고, <code>heatmap()</code>은 그 숫자 표를 <strong>색으로 보여줘요</strong>.</li>
+<li><code>annot=True</code>는 칸마다 숫자를 적고, <code>fmt=&quot;.3f&quot;</code>는 그래프에 소수 셋째 자리까지 표시해요. 예제에서는 대각선의 <code>1.000</code>과 두 열 사이의 <code>0.995</code>를 구별할 수 있어요. <code>vmin=-1, vmax=1</code>은 색 범위를 기준에 맞춰 고정해요.</li>
+<li>이름표 역할을 하는 ID와 범주형 열은 빼고 의미 있는 숫자 열을 선택해요. 계산할 열이 두 개면 결과는 <strong>2행 × 2열</strong>이고, 행과 열의 순서는 선택한 열 순서와 같아요.</li>
+<li>같은 열과 자기 자신을 비교하는 대각선은 일반적으로 1이에요. 상수처럼 값이 변하지 않는 열은 상관을 계산할 수 없어 <code>NaN</code>이 나올 수 있어요. 빈값은 비교하는 두 열에 모두 값이 있는 행만 사용해서 계산해요.</li>
+</ul>
+<p>독서 시간과 쪽수의 상관계수가 높다면 <strong>함께 커지는 경향</strong>이 있다고 말할 수 있어요. 책의 난이도나 학생마다 다른 읽기 속도도 영향을 주므로, 상관계수만 보고 한 값이 다른 값의 원인이라고 판단하기는 어려워요. <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html">Pandas corr 안내</a></p>
+<h2>시험 지시문을 읽는 순서</h2>
+<ol>
+<li><strong>열 이름과 역할</strong>을 확인해요. 수치형인지, 범주형인지, ID인지 구분합니다.</li>
+<li><strong>무엇을 묻는지</strong> 정해요. 빈도, 중심과 퍼짐, 두 열의 관계 중 무엇인지 찾아보세요.</li>
+<li><strong>요구한 축과 변수명</strong>을 맞춰요. 그림을 변수에 저장하라고 하면 그래프 함수의 반환값을 받습니다.</li>
+<li><strong>해석 한 문장</strong>을 적어요. ‘어떤 그룹의 중앙값이 더 높다’처럼 그래프에서 직접 확인한 사실부터 말합니다.</li>
+</ol>
 </div>
 <nav class="lesson-footer" aria-label="챕터 이동"><a href="../index.html">전체 목차</a> · <a href="practice.html">실습 보기</a> · <a href="../02-query-aggregate-join/concept.html">이전 챕터</a> · <a href="../04-preprocessing/concept.html">다음 챕터</a></nav>
     </main>
